@@ -39,7 +39,7 @@
             <TableColumn prefWidth="154.0" />
          </columns>
       </TableView>
-      <Label layoutX="68.0" layoutY="124.0" text="Selecione o medico que deseja se consultar:">
+      <Label layoutX="68.0" layoutY="124.0" text="Selecione o unidade de saúde que deseja se consultar:">
          <font>
             <Font size="14.0" />
          </font>

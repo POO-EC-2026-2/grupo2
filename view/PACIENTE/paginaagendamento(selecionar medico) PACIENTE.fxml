@@ -51,6 +51,6 @@
             <Font size="14.0" />
          </font>
       </Label>
-      <ListView layoutX="57.0" layoutY="119.0" prefHeight="6.0" prefWidth="626.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <ListView layoutX="42.0" layoutY="106.0" prefHeight="6.0" prefWidth="626.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
    </children>
 </Pane>
