@@ -17,37 +17,28 @@
          <graphic>
             <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
                <image>
-                  <Image url="@../logo%20projeto%20POO%20-%20Copiateste.png" />
+                  <Image url="@../../../Downloads/logo%20projeto%20POO%20-%20Copiateste.png" />
                </image>
             </ImageView>
          </graphic>
       </Label>
       <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
       <ListView layoutX="11.0" layoutY="95.0" prefHeight="403.0" prefWidth="697.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
-      <Button layoutX="50.0" layoutY="161.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Consultar agenda" textFill="#1e293b">
+      <Button layoutX="314.0" layoutY="315.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Consultar agenda" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>
       </Button>
-      <Button layoutX="50.0" layoutY="353.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
+      <ListView layoutX="92.0" layoutY="163.0" prefHeight="48.0" prefWidth="354.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #B8D8E9; -fx-border-radius: 10; -fx-border-color: #000000;" />
+      <Label layoutX="109.0" layoutY="173.0" prefHeight="19.0" prefWidth="278.0" text="NOME DO MÉDICO LOGADO">
          <font>
-            <Font size="22.0" />
+            <Font size="18.0" />
          </font>
-      </Button>
-      <Button layoutX="50.0" layoutY="259.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
+      </Label>
+      <Label layoutX="102.0" layoutY="229.0" text="Nome da especialidade do médico">
          <font>
-            <Font size="22.0" />
+            <Font size="13.0" />
          </font>
-      </Button>
-      <Button layoutX="380.0" layoutY="209.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
-         <font>
-            <Font size="22.0" />
-         </font>
-      </Button>
-      <Button layoutX="380.0" layoutY="307.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Solicitar leito" textFill="#1e293b">
-         <font>
-            <Font size="22.0" />
-         </font>
-      </Button>
+      </Label>
    </children>
 </Pane>
