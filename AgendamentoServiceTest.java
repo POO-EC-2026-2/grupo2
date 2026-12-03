@@ -1,0 +1,279 @@
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
+import java.util.List;
+import java.util.Map;
+
+public class AgendamentoServiceTest {
+
+    private Database database;
+    private AgendamentoService service;
+
+    @BeforeEach
+    public void setUp() {
+        database = new Database(":memory:");
+        service = new AgendamentoService(database);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
+    }
+
+    private LocalDate proximaSegundaFeira() {
+        return LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+    }
+
+    @Test
+    public void ct01_deveCadastrarDisponibilidadeComSucesso() {
+        LocalDate inicioValidade = proximaSegundaFeira();
+        LocalDate fimValidade = inicioValidade.plusMonths(1);
+
+        DisponibilidadeMedico disp = service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, inicioValidade, fimValidade);
+
+        assertNotNull(disp, "A disponibilidade deve ser retornada.");
+        assertTrue(disp.getId() > 0, "O ID deve ser gerado pelo banco.");
+        assertEquals(1, service.listarDisponibilidades(1).size(), "Deve haver 1 disponibilidade cadastrada.");
+    }
+
+    @Test
+    public void ct02_naoDevePermitirDisponibilidadeSobreposta() {
+        LocalDate inicioValidade = proximaSegundaFeira();
+        LocalDate fimValidade = inicioValidade.plusMonths(1);
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, inicioValidade, fimValidade);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(
+                    1, DayOfWeek.MONDAY, LocalTime.of(10, 0), LocalTime.of(14, 0), 30, inicioValidade, fimValidade);
+        }, "Não deveria permitir cadastrar horários sobrepostos no mesmo dia e período.");
+    }
+
+    @Test
+    public void ct03_naoDeveCriarDisponibilidadeComHorarioOuDuracaoInvalida() {
+        LocalDate hoje = LocalDate.now();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(1, DayOfWeek.TUESDAY, LocalTime.of(14, 0), LocalTime.of(12, 0), 30, hoje, hoje.plusDays(10));
+        }, "Não deve permitir hora fim anterior à hora início.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(1, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 0, hoje, hoje.plusDays(10));
+        }, "Não deve permitir duração zero.");
+    }
+
+    @Test
+    public void ct04_deveListarSlotsDisponiveisCorretamente() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        Map<LocalDate, List<LocalTime>> livres = service.listarHorariosDisponiveis(1, segunda, segunda);
+
+        assertTrue(livres.containsKey(segunda), "Deve retornar horários para a segunda-feira.");
+        List<LocalTime> horarios = livres.get(segunda);
+        assertEquals(4, horarios.size(), "Devem existir exatamente 4 horários livres (08:00, 08:30, 09:00, 09:30).");
+        assertEquals(LocalTime.of(8, 0), horarios.get(0));
+        assertEquals(LocalTime.of(9, 30), horarios.get(3));
+    }
+
+    @Test
+    public void ct05_deveAgendarConsultaERemoverHorarioDaListaDeLivres() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        LocalDateTime horarioDesejado = LocalDateTime.of(segunda, LocalTime.of(8, 30));
+
+        Consulta consulta = service.agendar(1, 100, horarioDesejado);
+
+        assertNotNull(consulta);
+        assertEquals(Consulta.AGENDADA, consulta.getStatus());
+        assertEquals(100, consulta.getPacienteId());
+
+        List<LocalTime> livresRestantes = service.listarHorariosDisponiveis(1, segunda, segunda).get(segunda);
+        assertEquals(3, livresRestantes.size());
+        assertFalse(livresRestantes.contains(LocalTime.of(8, 30)), "O horário agendado não pode mais aparecer livre.");
+    }
+
+    @Test
+    public void ct06_naoDevePermitirAgendamentoDuploNoMesmoHorario() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        LocalDateTime horario = LocalDateTime.of(segunda, LocalTime.of(9, 0));
+
+        service.agendar(1, 100, horario);
+
+        assertThrows(IllegalStateException.class, () -> {
+            service.agendar(1, 200, horario);
+        }, "O sistema deve bloquear dois pacientes no mesmo horário.");
+    }
+
+    @Test
+    public void ct07_naoDevePermitirAgendamentoForaDaGradeDeSlots() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        LocalDateTime horarioInvalido = LocalDateTime.of(segunda, LocalTime.of(8, 15));
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, horarioInvalido);
+        }, "Não deve permitir agendar fora do início exato de um slot.");
+    }
+
+    @Test
+    public void ct08_deveCancelarConsultaELiberarHorarioNovamente() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(9, 0), 30, segunda, segunda);
+        LocalDateTime horario = LocalDateTime.of(segunda, LocalTime.of(8, 0));
+        Consulta consulta = service.agendar(1, 100, horario);
+
+        service.cancelar(consulta);
+
+        assertEquals(Consulta.CANCELADA, consulta.getStatus());
+        assertFalse(consulta.isAtiva());
+
+        List<LocalTime> livres = service.listarHorariosDisponiveis(1, segunda, segunda).get(segunda);
+        assertTrue(livres.contains(LocalTime.of(8, 0)), "Após cancelamento, o horário deve voltar a ficar livre.");
+    }
+
+    @Test
+    public void ct09_naoDevePermitirAgendarNoPassado() {
+        LocalDate ontem = LocalDate.now().minusDays(1);
+        DayOfWeek diaOntem = ontem.getDayOfWeek();
+        service.adicionarDisponibilidade(1, diaOntem, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, ontem, ontem.plusDays(7));
+
+        LocalDateTime horarioPassado = LocalDateTime.of(ontem, LocalTime.of(9, 0));
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, horarioPassado);
+        }, "Não deve permitir agendar consultas em datas ou horários que já passaram.");
+    }
+
+    @Test
+    public void ct10_naoDeveAgendarForaDoPeriodoDeValidadeDaAgenda() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        LocalDateTime segundaSeguinte = LocalDateTime.of(segunda.plusDays(7), LocalTime.of(8, 0));
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, segundaSeguinte);
+        }, "Não deve permitir agendar fora do intervalo validoDe/validoAte.");
+    }
+
+    @Test
+    public void ct11_devePermitirAgendaSemDataLimiteDeValidade() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(9, 0), 30, null, null);
+
+        LocalDateTime daquiUmAno = LocalDateTime.of(segunda.plusWeeks(52), LocalTime.of(8, 0));
+        Consulta consulta = service.agendar(1, 100, daquiUmAno);
+
+        assertNotNull(consulta, "Agenda com validade nula deve aceitar agendamentos futuros normalmente.");
+    }
+
+    @Test
+    public void ct12_deveRemoverDisponibilidadePeloService() {
+        LocalDate segunda = proximaSegundaFeira();
+        DisponibilidadeMedico disp = service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        service.removerDisponibilidade(disp);
+
+        assertTrue(service.listarDisponibilidades(1).isEmpty(), "A lista de disponibilidades do médico deve ficar vazia após remoção.");
+    }
+
+    @Test
+    public void ct13_deveListarConsultasDoPacienteEDoMedicoCorretamente() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        service.agendar(1, 200, LocalDateTime.of(segunda, LocalTime.of(8, 30)));
+
+        assertEquals(1, service.consultasDoPaciente(100).size(), "Paciente 100 deve ter 1 consulta.");
+        assertEquals(2, service.consultasDoMedico(1).size(), "Médico 1 deve ter 2 consultas.");
+    }
+
+    @Test
+    public void ct14_naoDevePermitirCadastrarDisponibilidadeComMedicoIdNegativoOuZero() {
+        LocalDate segunda = proximaSegundaFeira();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(-1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, segunda, segunda);
+        }, "Não deve aceitar medicoId negativo.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(0, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, segunda, segunda);
+        }, "Não deve aceitar medicoId igual a zero.");
+    }
+
+    @Test
+    public void ct15_naoDevePermitirDuracaoNegativaOuMaiorQueOTurno() {
+LocalDate segunda = proximaSegundaFeira();
+assertThrows(IllegalArgumentException.class, () -> {
+service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), -30, segunda, segunda);
+}, "Não deve aceitar duração negativa (-30 min).");
+assertThrows(IllegalArgumentException.class, () -> {
+service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(9, 0), 120, segunda, segunda);
+}, "Não deve permitir duração da consulta maior que o turno total do médico.");
+}
+@Test
+public void ct16_naoDevePermitirAgendarComIdsNegativosOuZero() {
+LocalDate segunda = proximaSegundaFeira();
+service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, segunda, segunda);
+LocalDateTime horario = LocalDateTime.of(segunda, LocalTime.of(8, 0));
+assertThrows(IllegalArgumentException.class, () -> {
+service.agendar(-1, 100, horario);
+}, "Não deve agendar para medicoId negativo.");
+assertThrows(IllegalArgumentException.class, () -> {
+service.agendar(1, -50, horario);
+}, "Não deve agendar para pacienteId negativo.");
+assertThrows(IllegalArgumentException.class, () -> {
+service.agendar(1, 0, horario);
+}, "Não deve agendar para pacienteId zero.");
+}
+@Test
+public void ct17_naoDevePermitirAgendarComDataHoraNula() {
+assertThrows(IllegalArgumentException.class, () -> {
+service.agendar(1, 100, null);
+}, "Agendar com dataHora null deve lançar IllegalArgumentException.");
+}
+@Test
+public void ct18_naoDevePermitirCancelarConsultaNulaOuJaCancelada() {
+assertThrows(IllegalArgumentException.class, () -> {
+service.cancelar(null);
+}, "Cancelar consulta null não pode lançar NullPointerException genérico.");
+LocalDate segunda = proximaSegundaFeira();
+service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+Consulta c = service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+service.cancelar(c);
+assertThrows(IllegalStateException.class, () -> {
+service.cancelar(c);
+}, "Não deve permitir cancelar duas vezes a mesma consulta.");
+}
+@Test
+public void ct19_naoDeveListarHorariosQuandoDataFimForMenorQueDataInicio() {
+LocalDate segunda = proximaSegundaFeira();
+LocalDate ontem = segunda.minusDays(1);
+assertThrows(IllegalArgumentException.class, () -> {
+service.listarHorariosDisponiveis(1, segunda, ontem);
+}, "Intervalo de busca invertido (ate < de) deve ser bloqueado.");
+}
+@Test
+public void ct20_naoDevePermitirRemoverDisponibilidadeNula() {
+assertThrows(IllegalArgumentException.class, () -> {
+service.removerDisponibilidade(null);
+}, "Remover disponibilidade null deve ser tratado.");
+}
+}
