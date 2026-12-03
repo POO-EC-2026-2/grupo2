@@ -220,7 +220,8 @@ public class AgendamentoServiceTest {
 
     @Test
     public void ct15_naoDevePermitirDuracaoNegativaOuMaiorQueOTurno() {
-LocalDate segunda = proximaSegundaFeira();
+        LocalDate segunda = proximaSegundaFeira();
+
 assertThrows(IllegalArgumentException.class, () -> {
 service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), -30, segunda, segunda);
 }, "Não deve aceitar duração negativa (-30 min).");
