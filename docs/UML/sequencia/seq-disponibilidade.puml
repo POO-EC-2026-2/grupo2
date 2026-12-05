@@ -1,0 +1,25 @@
+@startuml
+title Sequencia - Cadastrar Disponibilidade do Medico
+
+actor Medico
+participant AgendamentoService
+participant DisponibilidadeRepository
+participant Database
+
+Medico -> AgendamentoService : adicionarDisponibilidade(medicoId, dia, inicio, fim, duracao, validoDe, validoAte)
+AgendamentoService -> DisponibilidadeRepository : loadByMedico(medicoId)
+DisponibilidadeRepository -> Database : queryForEq("medicoId", medicoId)
+Database --> DisponibilidadeRepository : lista de blocos
+DisponibilidadeRepository --> AgendamentoService : List<DisponibilidadeMedico>
+
+AgendamentoService -> AgendamentoService : verificar sobrepoeHorario() e sobrepoePeriodo()
+alt Horario valido e sem sobreposicao
+  AgendamentoService -> DisponibilidadeRepository : create(new DisponibilidadeMedico(...))
+  DisponibilidadeRepository -> Database : INSERT DisponibilidadeMedico
+  Database --> DisponibilidadeRepository : ok
+  DisponibilidadeRepository --> AgendamentoService : DisponibilidadeMedico
+  AgendamentoService --> Medico : disponibilidade cadastrada
+else Sobreposicao ou parametros invalidos
+  AgendamentoService --> Medico : lanca IllegalArgumentException
+end
+@enduml

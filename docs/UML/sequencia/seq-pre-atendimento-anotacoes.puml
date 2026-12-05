@@ -1,0 +1,34 @@
+@startuml
+title Sequencia - Pre-Atendimento e Anotacoes da Consulta (Planejado / Telas FXML)
+
+actor Paciente
+actor Medico
+participant Interface
+participant Sistema
+participant Consulta
+participant Database
+
+Paciente -> Interface : abrir consulta agendada
+Interface -> Sistema : buscarConsulta(consultaId)
+Sistema -> Database : carregar Consulta
+Database --> Sistema : dados da consulta
+Sistema --> Interface : exibir detalhes
+Paciente -> Interface : informar motivo, sintomas e medicamentos
+Interface -> Sistema : salvarPreAtendimento(consultaId, texto)
+Sistema -> Consulta : associarPreAtendimento(texto)
+Sistema -> Database : UPDATE Consulta / PreAtendimento
+Database --> Sistema : salvo
+Sistema --> Paciente : dados registrados
+
+Medico -> Interface : abrir detalhes do paciente no dia
+Interface -> Sistema : consultarDetalhesPaciente(consultaId)
+Sistema -> Database : buscar dados do paciente e pre-atendimento
+Database --> Sistema : dados completos
+Sistema --> Medico : exibir ficha e pre-atendimento
+Medico -> Interface : preencher e salvar anotacoes clinicas
+Interface -> Sistema : salvarAnotacoes(consultaId, anotacoes)
+Sistema -> Consulta : registrarAnotacoes(anotacoes)
+Sistema -> Database : salvar anotacoes da consulta
+Database --> Sistema : salvo
+Sistema --> Medico : anotacoes salvas
+@enduml

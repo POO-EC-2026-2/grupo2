@@ -1,0 +1,27 @@
+@startuml
+title Sequencia - Cadastro Geral pela Diretoria (Planejado / Telas FXML)
+
+actor Diretoria
+participant Interface
+participant Sistema
+participant MedicoRepository
+participant PacienteRepository
+participant Database
+
+Diretoria -> Interface : acessar Cadastro Geral
+alt Cadastrar ou listar medicos
+  Diretoria -> Interface : preencher dados do medico (nome, CRM, especialidade, dias)
+  Interface -> Sistema : cadastrarMedico(dados)
+  Sistema -> MedicoRepository : create(medico)
+  MedicoRepository -> Database : INSERT Medico
+  Database --> MedicoRepository : ok
+  MedicoRepository --> Diretoria : medico cadastrado
+else Consultar pacientes cadastrados
+  Diretoria -> Interface : abrir Pacientes Cadastrados
+  Interface -> Sistema : listarPacientes()
+  Sistema -> PacienteRepository : loadAll()
+  PacienteRepository -> Database : SELECT * FROM Paciente
+  Database --> PacienteRepository : List<Paciente>
+  PacienteRepository --> Diretoria : exibir pacientes cadastrados
+end
+@enduml
