@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Polygon?>
+<?import javafx.scene.text.Font?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <Label layoutX="24.0" layoutY="14.0" text="Diretoria" textFill="#1e293b">
+         <font>
+            <Font size="36.0" />
+         </font>
+         <graphic>
+            <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
+               <image>
+                  <Image url="@../../../../Downloads/logo%20projeto%20POO%20-%20Copiateste.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Label>
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
+      <ListView layoutX="485.0" layoutY="54.0" prefHeight="32.0" prefWidth="208.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Label layoutX="503.0" layoutY="57.0" prefHeight="27.0" prefWidth="172.0" text="Medicos cadastrados" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="68.0" layoutY="103.0" text="Preencha abaixo para cadastrar um noco medico:">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
+      <Polygon fill="DODGERBLUE" layoutX="52.0" layoutY="76.0" points="-6.0, 45.0, 8.0, 37.0, -6.0, 30.0" stroke="BLACK" strokeType="INSIDE" />
+      <ListView layoutX="46.0" layoutY="121.0" prefHeight="244.0" prefWidth="626.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Label layoutX="71.0" layoutY="392.0" text="Obs: o numero maximo de pacientes agendados para cada medico(a) é10." />
+      <Polygon fill="DODGERBLUE" layoutX="63.0" layoutY="363.0" points="-6.0, 37.0, 8.0, 37.0, -6.0, 30.0" stroke="BLACK" strokeType="INSIDE" />
+      <Button layoutX="440.0" layoutY="438.0" mnemonicParsing="false" prefHeight="20.0" prefWidth="232.0" style="-fx-background-radius: 35; -fx-border-radius: 35; -fx-background-color: #1e90ff; -fx-border-color: #000000;" text="Cadastrar novo medico">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Button>
+      <Label layoutX="86.0" layoutY="137.0" prefHeight="27.0" prefWidth="58.0" text="Nome:" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="71.0" layoutY="182.0" prefHeight="27.0" prefWidth="120.0" text="Especialidades:" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="60.0" layoutY="230.0" prefHeight="27.0" prefWidth="232.0" text="Dias de atendimentodades:" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextField layoutX="158.0" layoutY="138.0" prefHeight="25.0" prefWidth="484.0" />
+      <TextField layoutX="198.0" layoutY="183.0" prefHeight="25.0" prefWidth="348.0" />
+      <TextArea layoutX="291.0" layoutY="242.0" prefHeight="81.0" prefWidth="369.0" />
+   </children>
+</Pane>

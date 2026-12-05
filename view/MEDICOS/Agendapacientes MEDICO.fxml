@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <Label layoutX="24.0" layoutY="14.0" text="Médico" textFill="#1e293b">
+         <font>
+            <Font size="36.0" />
+         </font>
+         <graphic>
+            <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
+               <image>
+                  <Image url="@../../../Downloads/logo%20projeto%20POO%20-%20Copiateste.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Label>
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
+      <ListView layoutX="525.0" layoutY="44.0" prefHeight="32.0" prefWidth="158.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Label layoutX="534.0" layoutY="47.0" text="Consultar agenda" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <ListView layoutX="47.0" layoutY="139.0" prefHeight="32.0" prefWidth="354.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #B8D8E9; -fx-border-radius: 10; -fx-border-color: #000000;" />
+      <Label layoutX="66.0" layoutY="145.0" text="Nome do medico">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
+      <ListView layoutX="42.0" layoutY="106.0" prefHeight="6.0" prefWidth="626.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <TableView layoutX="11.0" layoutY="215.0" prefHeight="283.0" prefWidth="696.0">
+        <columns>
+          <TableColumn minWidth="0.0" prefWidth="557.0" text="Nome do paciente" />
+            <TableColumn prefWidth="138.0" />
+        </columns>
+      </TableView>
+      <Label layoutX="58.0" layoutY="185.0" text="Dia selecionado">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+   </children>
+</Pane>
