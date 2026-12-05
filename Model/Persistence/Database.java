@@ -1,4 +1,4 @@
-package Model.Persistencia;
+package Model.Persistence;
 import java.sql.*;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
 
