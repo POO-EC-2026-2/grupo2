@@ -1,0 +1,43 @@
+@startuml
+title Diagrama de Casos de Uso - Sistema Prosaude
+left to right direction
+
+actor Paciente
+actor Medico
+actor Diretoria
+
+rectangle "Sistema Hospitalar - Prosaude" {
+  usecase "UC01 - Autenticar no Sistema" as UC01
+  usecase "UC02 - Gerenciar Dados Cadastrais" as UC02
+  usecase "UC03 - Consultar Horarios Disponiveis" as UC03
+  usecase "UC04 - Agendar Consulta" as UC04
+  usecase "UC05 - Preencher Pre-Atendimento" as UC05
+  usecase "UC06 - Visualizar Consultas" as UC06
+  usecase "UC07 - Cancelar Consulta" as UC07
+
+  usecase "UC08 - Gerenciar Disponibilidade" as UC08
+  usecase "UC09 - Consultar Agenda e Pacientes" as UC09
+  usecase "UC10 - Registrar Anotacoes da Consulta" as UC10
+
+  usecase "UC11 - Cadastrar e Listar Medicos" as UC11
+  usecase "UC12 - Cadastrar e Listar Pacientes" as UC12
+}
+
+Paciente --> UC01
+Paciente --> UC02
+Paciente --> UC03
+Paciente --> UC04
+Paciente --> UC05
+Paciente --> UC06
+Paciente --> UC07
+
+Medico --> UC01
+Medico --> UC08
+Medico --> UC09
+Medico --> UC10
+Medico --> UC07
+
+Diretoria --> UC01
+Diretoria --> UC11
+Diretoria --> UC12
+@enduml
