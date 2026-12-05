@@ -1,3 +1,5 @@
+package Model.Entities;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
