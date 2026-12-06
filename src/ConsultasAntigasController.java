@@ -1,7 +1,5 @@
 import java.time.LocalDateTime;
 
-/** Consultas que já passaram ou foram canceladas
- *  (view/PACIENTE/verconsultasantigas PACIENTE.fxml). */
 public class ConsultasAntigasController extends ConsultasPacienteController
 {
     @Override
