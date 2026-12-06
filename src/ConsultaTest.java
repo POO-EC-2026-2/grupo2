@@ -91,7 +91,6 @@ public class ConsultaTest {
     public void ct124_FALHA_consultaAceitaDuracaoAbsurdaDeVariosDiasSemLimite() {
         LocalDateTime amanha = LocalDateTime.now().plusDays(1);
 
-        // FALHA REAL DO CÓDIGO: Aceita uma consulta de 10.000 minutos (~7 dias seguidos)!
         assertThrows(IllegalArgumentException.class, () -> new Consulta(1, 10, amanha, 10000),
                 "FALHA ENCONTRADA: Consulta aceitou duração irreal de 10.000 minutos.");
     }
@@ -100,7 +99,6 @@ public class ConsultaTest {
     public void ct125_FALHA_consultaPermiteSerCriadaDiretamenteComDataNoPassado() {
         LocalDateTime anoPassado = LocalDateTime.of(2020, 1, 1, 10, 0);
 
-        // FALHA REAL DO CÓDIGO: Construtor de Consulta aceita datas no passado sem validação!
         assertThrows(IllegalArgumentException.class, () -> new Consulta(1, 10, anoPassado, 30),
                 "FALHA ENCONTRADA: Construtor de Consulta permitiu criar consulta em data passada (2020).");
     }
