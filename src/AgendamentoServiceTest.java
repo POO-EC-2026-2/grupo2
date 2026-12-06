@@ -277,4 +277,71 @@ assertThrows(IllegalArgumentException.class, () -> {
 service.removerDisponibilidade(null);
 }, "Remover disponibilidade null deve ser tratado.");
 }
+    @Test
+    public void ct21_turnoAteQuaseMeiaNoiteNaoDeveTravarNemPassarDoFim() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(22, 0), LocalTime.of(23, 59), 30, segunda, segunda);
+
+        Map<LocalDate, List<LocalTime>> livres = assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
+                () -> service.listarHorariosDisponiveis(1, segunda, segunda));
+
+        assertEquals(List.of(LocalTime.of(22, 0), LocalTime.of(22, 30), LocalTime.of(23, 0)), livres.get(segunda),
+                "23:30 não cabe no turno (terminaria 00:00, depois das 23:59).");
+    }
+    @Test
+    public void ct22_deveAgendarJaComPreConsultaSalvaNoBanco() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        service.agendarComPreConsulta(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)),
+                "Dor de cabeça e febre", "Há 3 dias", "Dipirona", "", null);
+
+        Consulta salva = service.consultasDoPaciente(100).get(0);
+        assertTrue(salva.temPreConsulta());
+        assertEquals("Dor de cabeça e febre", salva.getSintomas());
+        assertEquals("Há 3 dias", salva.getInicioSintomas());
+        assertEquals("Dipirona", salva.getMedicamentosEmUso());
+        assertEquals("", salva.getAlergias(), "Campo opcional em branco deve virar vazio.");
+    }
+
+    @Test
+    public void ct23_naoDeveAgendarSemSintomasOuInicioDosSintomas() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        LocalDateTime horario = LocalDateTime.of(segunda, LocalTime.of(8, 0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.agendarComPreConsulta(1, 100, horario, "  ", "Ontem", null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.agendarComPreConsulta(1, 100, horario, "Tosse", null, null, null, null));
+        assertTrue(service.consultasDoPaciente(100).isEmpty(), "Sem pré-formulário válido nada deve ser agendado.");
+    }
+
+    @Test
+    public void ct24_medicoDeveRegistrarPosConsulta() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        Consulta c = service.agendarComPreConsulta(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)),
+                "Tosse", "Semana passada", null, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> service.registrarPosConsulta(c, " ", null, null),
+                "Anotações são obrigatórias.");
+
+        service.registrarPosConsulta(c, "Pulmões limpos, garganta inflamada", "Faringite", "Repouso e hidratação");
+
+        Consulta salva = service.consultasDoMedico(1).get(0);
+        assertTrue(salva.temPosConsulta());
+        assertEquals("Faringite", salva.getDiagnostico());
+        assertEquals("Tosse", salva.getSintomas(), "Pós-consulta não pode apagar o pré-formulário.");
+    }
+
+    @Test
+    public void ct25_naoDeveRegistrarPosConsultaEmConsultaCancelada() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        Consulta c = service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        service.cancelar(c);
+
+        assertThrows(IllegalStateException.class, () -> service.registrarPosConsulta(c, "Anotação", null, null));
+    }
 }

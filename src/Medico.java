@@ -1,86 +1,58 @@
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.Arrays;
+import java.util.List;
+import com.j256.ormlite.field.DatabaseField;
+import com.j256.ormlite.table.DatabaseTable;
 
+/**
+ * Médico do hospital: dados de Usuario + CRM, UF do CRM e especialidade.
+ */
+@DatabaseTable(tableName = "Medico")
 public class Medico extends Usuario
 {
+    public static final List<String> UFS = Arrays.asList(
+            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+            "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
+
+    @DatabaseField
     private String crm;
+
+    @DatabaseField
     private String ufcrm;
-    
-    
-      public String printBirthday() {
-        SimpleDateFormat dateFor = new SimpleDateFormat("dd/MM/yyyy");
-        return dateFor.format(birthday);
+
+    @DatabaseField
+    private String especialidade;
+
+    /** construtor vazio exigido pelo ORMLite */
+    public Medico() { }
+
+    /** Um médico precisa ter no mínimo 18 anos. */
+    @Override
+    protected int idadeMinima() { return 18; }
+
+    public String getCRM() { return crm; }
+
+    public void setCRM(String crm) {
+        // aceita "123456", "123.456" ou "123 456"; a UF vai no campo próprio
+        String c = crm == null ? "" : crm.trim().replaceAll("[.\\s]", "");
+        if (!c.matches("\\d{1,10}") || Long.parseLong(c) == 0)
+            throw new IllegalArgumentException("CRM inválido: digite só os números do CRM (até 10 dígitos), "
+                    + "sem letras e sem a UF (a UF vai no campo \"UF do CRM\").");
+        this.crm = c;
     }
 
-//Start GetterSetterExtension Source Code
+    public String getufcrm() { return ufcrm; }
 
-    /**GET Method Propertie id*/
-    public int getidade(){
-        return this.idade;
-    }//end method getId
-
-    /**SET Method Propertie id*/
-    public void setId(int id){
-        this.idade = id;
-    }//end method setId
-
-    /**GET Method Propertie fullName*/
-    public String getnome(){
-        return this.nome;
-    }//end method getFullName
-
-    /**SET Method Propertie fullName*/
-    public void setnome(String nome){
-        this.nome = nome;
-    }//end method setFullName
-
-    /**GET Method Propertie registration*/
-    public String getCPF(){
-        return this.CPF;
-    }//end method getRegistration
-
-    /**SET Method Propertie registration*/
-    public void setCPF(String CPF){
-        this.CPF = CPF;
-    }//end method setRegistration
-
-    /**GET Method Propertie birthday*/
-    public Date getBirthday(){
-        return this.birthday;
-    }//end method getBirthday
-
-    /**SET Method Propertie birthday*/
-    public void setBirthday(Date birthday){
-        this.birthday = birthday;
-    }//end method setBirthday
-    
-    
-    public void setendereco(String endereco){
-        this.endereco=endereco;
+    public void setufcrm(String uf) {
+        if (uf == null || !UFS.contains(uf.trim().toUpperCase()))
+            throw new IllegalArgumentException("UF do CRM inválida");
+        this.ufcrm = uf.trim().toUpperCase();
     }
-    
-    public String getendereco(){
-        return this.endereco;
-    }
-    
-    public void setsexo(String sexo){
-        this.sexo=sexo;
-        
-    }
-    public String getsexo(){
-        return this.sexo;
-    }
-    
-    public String getCRM(){
-        return this.crm;
-    }
-    public void setCRM(String crm){
-        this.crm=crm;
-    }
-    public String getufcrm(){
-        return this.ufcrm;
-    }
-    public void setufcrm(String ufcrm){
-        this.ufcrm=ufcrm;
+
+    public String getEspecialidade() { return especialidade == null ? "" : especialidade; }
+
+    public void setEspecialidade(String especialidade) {
+        if (especialidade == null || especialidade.isBlank())
+            throw new IllegalArgumentException("Especialidade é obrigatória");
+        this.especialidade = especialidade.trim();
     }
 }
