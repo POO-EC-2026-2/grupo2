@@ -16,10 +16,8 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
-/** Escolha do horário e confirmação (view/PACIENTE/concluiragendamento PACIENTE.fxml). */
 public class ConcluirAgendamentoController extends DadosPacienteController
 {
-    /** quantos dias à frente mostrar horários */
     private static final int DIAS = 30;
     private static final DateTimeFormatter ENTRADA =
             DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").withResolverStyle(ResolverStyle.STRICT);
@@ -76,7 +74,6 @@ public class ConcluirAgendamentoController extends DadosPacienteController
             App.erro("Escolha um horário na lista ou digite no formato dd/mm/aaaa hh:mm.");
             return;
         }
-        // a consulta só é gravada depois que o pré-formulário for preenchido
         int medicoId = App.medicoSelecionado.getId(), pacienteId = App.pacienteLogado.getId();
         boolean agendou = PreConsultaDialog.abrir("Pré-consulta - " + App.formatar(dataHora), null, f ->
                 App.consultaSelecionada = App.agendamento.agendarComPreConsulta(
@@ -84,7 +81,7 @@ public class ConcluirAgendamentoController extends DadosPacienteController
         if (agendou)
             App.trocarTela("PACIENTE/consultaagendada PACIENTE.fxml");
         else
-            carregarHorarios(); // o horário pode ter sido ocupado nesse meio-tempo
+            carregarHorarios(); 
     }
 
     @Override
