@@ -64,7 +64,6 @@ public class ConsultasAntigasControllerTest {
         LocalDateTime agora = LocalDateTime.now();
         Consulta c = new Consulta(1, 10, agora.minusDays(1), 30);
 
-        // BUG PARA O BACKEND: Não trata parâmetros null e estoura NullPointerException!
         assertThrows(IllegalArgumentException.class, () -> controller.mostrar(null, agora),
                 "BUG BACKEND: mostrar(null, agora) deveria lançar IllegalArgumentException em vez de NullPointerException.");
 
@@ -74,7 +73,6 @@ public class ConsultasAntigasControllerTest {
 
     @Test
     public void ct312_FALHA_BACKEND_textoDataEstouraNullPointerQuandoConsultaForNula() {
-        // BUG PARA O BACKEND: textoData(null) chama c.getDataHora() sem checar null!
         assertThrows(IllegalArgumentException.class, () -> controller.textoData(null),
                 "BUG BACKEND: textoData(null) deveria lançar IllegalArgumentException em vez de NullPointerException.");
     }
