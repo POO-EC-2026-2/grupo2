@@ -7,13 +7,6 @@ import java.util.Date;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 
-/**
- * Quadro "dados do paciente" (Nome, CPF, Sexo, Data de nascimento, Idade,
- * botões Alterar/Salvar) que se repete em várias telas do paciente.
- * As telas que têm esse quadro estendem esta classe.
- *
- * Usada sozinha em view/PACIENTE/paginagendamento PACIENTE.fxml.
- */
 public class DadosPacienteController
 {
     private static final DateTimeFormatter DATA =
@@ -41,7 +34,6 @@ public class DadosPacienteController
         campoIdade.setText(p.getIdade() >= 0 ? String.valueOf(p.getIdade()) : "");
     }
 
-    /** CPF e idade nunca são editáveis (idade é calculada). */
     private void editar(boolean sim) {
         campoNome.setEditable(sim);
         campoSexo.setEditable(sim);
@@ -68,7 +60,6 @@ public class DadosPacienteController
             } catch (DateTimeParseException e) {
                 throw new IllegalArgumentException("Data de nascimento deve estar no formato dd/mm/aaaa");
             }
-            // valida tudo antes de mexer no objeto da sessão
             Paciente teste = new Paciente();
             teste.setnome(campoNome.getText());
             teste.setsexo(campoSexo.getText());
