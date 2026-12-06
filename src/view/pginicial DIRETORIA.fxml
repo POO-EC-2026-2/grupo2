@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
 
-<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="DiretoriaHomeController">
    <children>
       <Label layoutX="24.0" layoutY="14.0" text="Diretoria" textFill="#1e293b">
          <font>
@@ -22,29 +22,14 @@
             </ImageView>
          </graphic>
       </Label>
-      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
+      <Button onAction="#voltar" layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
       <ListView layoutX="11.0" layoutY="95.0" prefHeight="403.0" prefWidth="697.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
-      <Button layoutX="50.0" layoutY="161.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Cadastro geral" textFill="#1e293b">
+      <Button onAction="#cadastroGeral" layoutX="50.0" layoutY="161.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Cadastro geral" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>
       </Button>
-      <Button layoutX="50.0" layoutY="353.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
-         <font>
-            <Font size="22.0" />
-         </font>
-      </Button>
-      <Button layoutX="50.0" layoutY="259.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
-         <font>
-            <Font size="22.0" />
-         </font>
-      </Button>
-      <Button layoutX="380.0" layoutY="209.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" textFill="#1e293b">
-         <font>
-            <Font size="22.0" />
-         </font>
-      </Button>
-      <Button layoutX="380.0" layoutY="307.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Solicitações de leito" textFill="#1e293b">
+      <Button onAction="#agendarConsulta" layoutX="50.0" layoutY="259.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Agendar consulta" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>

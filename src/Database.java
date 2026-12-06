@@ -1,39 +1,37 @@
-import java.sql.*;
+import java.sql.SQLException;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
 
+/**
+ * Conexão com o banco SQLite (um arquivo, ou ":memory:" nos testes).
+ */
 public class Database
 {
-   private String databaseName = null;
-   private JdbcConnectionSource connection = null;
-   
-   public Database(String databaseName) {
-       this.databaseName = databaseName;
-   }    
-   
-   public JdbcConnectionSource getConnection() throws SQLException {
-      if ( databaseName == null ) {
-          throw new SQLException("database name is null");
-      }
-      if ( connection == null ) {
-          try {
-              connection = new JdbcConnectionSource("jdbc:sqlite:"+databaseName);             
-            } catch ( Exception e ) {
-                System.err.println( e.getClass().getName() + ": " + e.getMessage() );
-                System.exit(0);
+    private final String databaseName;
+    private JdbcConnectionSource connection = null;
+
+    public Database(String databaseName) {
+        this.databaseName = databaseName;
+    }
+
+    public JdbcConnectionSource getConnection() throws SQLException {
+        if (databaseName == null || databaseName.isBlank())
+            throw new SQLException("Nome do banco não informado");
+        if (connection == null) {
+            // em caso de erro a exceção sobe para quem chamou
+            // (antes o programa inteiro era encerrado com System.exit)
+            connection = new JdbcConnectionSource("jdbc:sqlite:" + databaseName);
+        }
+        return connection;
+    }
+
+    public void close() {
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (Exception e) {
+                System.err.println(e);
             }
-            System.out.println("Opened database successfully");
-      }
-      return connection;
-   }
-   
-   public void close() {
-       if ( connection != null ) {
-           try {
-               connection.close();
-               this.connection = null;
-           } catch (java.lang.Exception e) {
-               System.err.println(e);
-           }
-       }
-   }
+            connection = null;
+        }
+    }
 }

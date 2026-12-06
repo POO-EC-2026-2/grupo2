@@ -24,17 +24,19 @@ public class DisponibilidadeMedicoTest {
 
     @Test
     public void ct35_deveValidarSeDisponibilidadeValeNaDataInformada() {
-        LocalDate inicio = LocalDate.of(2026, 12, 10);
-        LocalDate fim = LocalDate.of(2026, 12, 20);
+        // todas as datas abaixo são quintas-feiras (valeNaData também confere o dia da semana)
+        LocalDate inicio = LocalDate.of(2026, 12, 3);
+        LocalDate fim = LocalDate.of(2026, 12, 17);
 
         DisponibilidadeMedico disp = new DisponibilidadeMedico(
                 10, DayOfWeek.THURSDAY, LocalTime.of(9, 0), LocalTime.of(11, 0), 30, inicio, fim);
 
-        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 10)), "Deve valer exatamente na data inicial.");
-        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 15)), "Deve valer no meio do período.");
-        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 20)), "Deve valer exatamente na data final.");
-        assertFalse(disp.valeNaData(LocalDate.of(2026, 12, 9)), "Não deve valer antes da data inicial.");
-        assertFalse(disp.valeNaData(LocalDate.of(2026, 12, 21)), "Não deve valer após a data final.");
+        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 3)), "Deve valer exatamente na data inicial.");
+        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 10)), "Deve valer no meio do período.");
+        assertTrue(disp.valeNaData(LocalDate.of(2026, 12, 17)), "Deve valer exatamente na data final.");
+        assertFalse(disp.valeNaData(LocalDate.of(2026, 11, 26)), "Não deve valer antes da data inicial.");
+        assertFalse(disp.valeNaData(LocalDate.of(2026, 12, 24)), "Não deve valer após a data final.");
+        assertFalse(disp.valeNaData(LocalDate.of(2026, 12, 15)), "Não deve valer em outro dia da semana.");
     }
 
     @Test
@@ -42,8 +44,9 @@ public class DisponibilidadeMedicoTest {
         DisponibilidadeMedico disp = new DisponibilidadeMedico(
                 10, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, null, null);
 
-        assertTrue(disp.valeNaData(LocalDate.of(2026, 1, 1)));
-        assertTrue(disp.valeNaData(LocalDate.of(2030, 12, 31)));
+        // 05/01/2026 e 30/12/2030 são segundas-feiras
+        assertTrue(disp.valeNaData(LocalDate.of(2026, 1, 5)));
+        assertTrue(disp.valeNaData(LocalDate.of(2030, 12, 30)));
     }
 
     @Test

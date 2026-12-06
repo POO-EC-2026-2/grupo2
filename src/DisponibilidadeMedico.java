@@ -51,10 +51,16 @@ public class DisponibilidadeMedico
 
     public DisponibilidadeMedico(int medicoId, DayOfWeek dia, LocalTime inicio, LocalTime fim,
                                  int duracaoMinutos, LocalDate validoDe, LocalDate validoAte) {
+        if (medicoId <= 0)
+            throw new IllegalArgumentException("ID do médico deve ser positivo");
+        if (dia == null || inicio == null || fim == null)
+            throw new IllegalArgumentException("Dia da semana, hora inicial e hora final são obrigatórios");
         if (!fim.isAfter(inicio))
             throw new IllegalArgumentException("Hora final deve ser depois da hora inicial");
         if (duracaoMinutos <= 0)
             throw new IllegalArgumentException("Duração da consulta deve ser positiva");
+        if (duracaoMinutos > java.time.Duration.between(inicio, fim).toMinutes())
+            throw new IllegalArgumentException("Duração da consulta maior que o turno");
         if (validoDe != null && validoAte != null && validoAte.isBefore(validoDe))
             throw new IllegalArgumentException("Período de validade inválido");
         this.medicoId = medicoId;
