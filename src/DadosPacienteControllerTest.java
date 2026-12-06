@@ -33,15 +33,12 @@ public class DadosPacienteControllerTest {
 
     @Test
     public void ct182_FALHA_formatarCpfAplicaMascaraEmStringNaoNumericaDeOnzeCaracteres() {
-        // FALHA REAL DO CÓDIGO: formatarCPF verifica apenas c.length() == 11 sem validar se são dígitos!
-        // Se receber "abcdefghijk", retorna "abc.def.ghi-jk" como se fosse um CPF válido.
         assertEquals("abcdefghijk", DadosPacienteController.formatarCPF("abcdefghijk"),
                 "FALHA ENCONTRADA: formatarCPF() aplicou máscara de CPF em uma string composta apenas por letras.");
     }
 
     @Test
     public void ct183_FALHA_formatarCpfAplicaMascaraDuplaSeReceberCpfJaFormatadoComOnzeCaracteresOuSimbolos() {
-        // FALHA REAL DO CÓDIGO: Se receber "123-456-789" (11 chars com hífens), formata como "123.-45.6-7-89"
         assertEquals("123-456-789", DadosPacienteController.formatarCPF("123-456-789"),
                 "FALHA ENCONTRADA: formatarCPF() não verifica se os 11 caracteres são exclusivamente numéricos.");
     }
