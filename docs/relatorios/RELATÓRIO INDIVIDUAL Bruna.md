@@ -47,7 +47,7 @@ Entretanto, a navegação entre as telas ainda não foi implementada. Essa etapa
 
 A seguir, são apresentadas imagens de algumas telas desenvolvidas.
 
-![Tela inicial do ProSaúde](docs/relatorios/img/Captura de tela 2026-11-21 193841.png)
+![Tela inicial do ProSaúde](img/Captura de tela 2026-11-21 193841.png)
 
 *Figura 1 – Tela inicial do sistema.*
 
