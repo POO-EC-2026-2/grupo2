@@ -41,7 +41,6 @@ public class ConsultaRepository
         }
     }
 
-    /** Consultas ativas do médico com início entre [de, ate] (datas inclusivas). */
     public List<Consulta> loadAtivasDoMedico(int medicoId, LocalDate de, LocalDate ate) {
         exigirPositivo(medicoId);
         if (de == null || ate == null || ate.isBefore(de))
@@ -85,10 +84,6 @@ public class ConsultaRepository
         if (id <= 0) throw new IllegalArgumentException("ID deve ser positivo");
     }
 
-    /**
-     * Bancos criados antes da pré/pós-consulta não têm essas colunas e o
-     * createTableIfNotExists não altera tabela existente: adiciona o que faltar.
-     */
     private void adicionarColunasNovas() throws SQLException {
         java.util.Set<String> existentes = new java.util.HashSet<>();
         for (String[] linha : dao.queryRaw("PRAGMA table_info(Consulta)").getResults())
