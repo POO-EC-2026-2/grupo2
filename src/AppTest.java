@@ -142,14 +142,13 @@ public class AppTest {
     public void ct219_FALHA_appMedicoEstouraNullPointerQuandoRepositorioMedicosForNulo() {
         App.medicos = null;
 
-        // FALHA REAL DO CÓDIGO: App.medico(1) verifica apenas id > 0, mas não checa se App.medicos != null!
         assertNull(App.medico(1),
                 "FALHA ENCONTRADA: App.medico(1) estoura NullPointerException quando App.medicos não está inicializado.");
     }
 
     @Test
     public void ct220_FALHA_senhaPadraoDaDiretoriaEhFracaETrivial() {
-        // FALHA REAL DE SEGURANÇA: A senha padrão da diretoria ("admin") possui apenas 5 caracteres triviais
+        
         assertTrue(App.SENHA_DIRETORIA_PADRAO.length() >= 8,
                 "FALHA ENCONTRADA: A senha padrão da diretoria ('admin') tem menos de 8 caracteres e é vulnerável.");
     }
