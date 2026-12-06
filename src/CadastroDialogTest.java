@@ -33,8 +33,6 @@ public class CadastroDialogTest {
 
     @Test
     public void ct289_FALHA_BACKEND_abrirAceitaTipoFixoInvalidoSemValidacaoDeContrato() {
-        // BUG PARA O BACKEND: CadastroDialog.abrir("Diretor") ou abrir("Hacker") não valida se tipoFixo
-        // é null, PACIENTE ou MEDICO, travando o ComboBox com um valor inválido!
         assertThrows(IllegalArgumentException.class, () -> {
             CadastroDialog.abrir("TipoInexistente123");
         }, "BUG BACKEND: CadastroDialog.abrir() deveria rejeitar tipoFixo diferente de null, PACIENTE ou MEDICO.");
@@ -42,7 +40,6 @@ public class CadastroDialogTest {
 
     @Test
     public void ct290_FALHA_BACKEND_abrirAceitaTipoFixoEmBrancoSemValidacao() {
-        // BUG PARA O BACKEND: Passar "   " em tipoFixo não é tratado como null nem rejeitado!
         assertThrows(IllegalArgumentException.class, () -> {
             CadastroDialog.abrir("   ");
         }, "BUG BACKEND: CadastroDialog.abrir() deveria lançar IllegalArgumentException para tipoFixo em branco.");
@@ -53,7 +50,6 @@ public class CadastroDialogTest {
         App.pacientes = null;
         App.medicos = null;
 
-        // BUG PARA O BACKEND: Não verifica se App.pacientes e App.medicos estão conectados ao banco antes de abrir o formulário!
         assertThrows(IllegalStateException.class, () -> {
             CadastroDialog.abrir(CadastroDialog.PACIENTE);
         }, "BUG BACKEND: CadastroDialog.abrir() deveria validar se os repositórios de banco estão ativos antes de abrir.");
