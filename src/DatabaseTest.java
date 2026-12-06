@@ -160,7 +160,6 @@ public class DatabaseTest {
             com.j256.ormlite.table.TableUtils.createTableIfNotExists(db.getConnection(), Consulta.class);
 
             String[] resultadoPragma = dao.queryRaw("PRAGMA foreign_keys").getFirstResult();
-            // FALHA REAL DO CÓDIGO: SQLite vem com foreign_keys = 0 por padrão e Database.getConnection() não ativa PRAGMA foreign_keys = ON!
             assertEquals("1", resultadoPragma[0],
                     "FALHA ENCONTRADA: Database não habilita 'PRAGMA foreign_keys = ON', permitindo inconsistência referencial.");
         } finally {
@@ -176,7 +175,6 @@ public class DatabaseTest {
             com.j256.ormlite.table.TableUtils.createTableIfNotExists(db.getConnection(), Consulta.class);
 
             String[] pragma = dao.queryRaw("PRAGMA foreign_keys").getFirstResult();
-            // BUG PARA O BACKEND: SQLite inicia com foreign_keys = 0, permitindo salvar consultas com medicoId/pacienteId inexistentes!
             assertEquals("1", pragma[0],
                     "BUG BACKEND: Database.getConnection() não executa 'PRAGMA foreign_keys = ON', permitindo dados órfãos.");
         } finally {
@@ -188,7 +186,6 @@ public class DatabaseTest {
     public void ct229_BUG_BACKEND_databaseAceitaCaminhoComCaracteresInvalidosOuPathTraversal() {
         Database dbInvalido = new Database("../../../sistema_critico/../../hack.db");
 
-        // BUG PARA O BACKEND: Database aceita qualquer string sem sanitizar caminho de arquivo (Path Traversal)!
         assertThrows(java.sql.SQLException.class, dbInvalido::getConnection,
                 "BUG BACKEND: Database deveria bloquear caminhos com '..' (Path Traversal) no nome do banco.");
         dbInvalido.close();
