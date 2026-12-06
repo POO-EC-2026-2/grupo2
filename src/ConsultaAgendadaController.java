@@ -2,11 +2,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
-/**
- * Mostra os dados de uma consulta (App.consultaSelecionada).
- * Usada em view/PACIENTE/consultaagendada PACIENTE.fxml e é a base da tela
- * de verificar/cancelar consulta.
- */
 public class ConsultaAgendadaController
 {
     @FXML protected Label labelUnidade;
@@ -26,7 +21,6 @@ public class ConsultaAgendadaController
         campoData.setEditable(false);
     }
 
-    /** "Não desejo fazer alterações" e "Voltar" levam ao menu do paciente. */
     @FXML
     protected void concluir() {
         App.consultaSelecionada = null;
