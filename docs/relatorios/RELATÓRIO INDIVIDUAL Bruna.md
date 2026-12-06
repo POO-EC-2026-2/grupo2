@@ -51,7 +51,7 @@ A seguir, são apresentadas imagens de algumas telas desenvolvidas.
 
 *Figura 1 – Tela inicial do sistema.*
 
-![Tela inicial do paciente](imagens/tela-inicial-paciente.png)
+![Tela inicial do paciente](img/tela-inicial-paciente.png)
 
 *Figura 2 – Tela inicial do paciente, na qual estão presentes as funcionalidades disponíveis para esse usuário.*
 
