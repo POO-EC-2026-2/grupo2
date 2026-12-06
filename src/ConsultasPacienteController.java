@@ -10,10 +10,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
-/**
- * Tabela de consultas do paciente (colunas Locais / Médicos / Data).
- * As subclasses dizem quais consultas entram na lista.
- */
 public abstract class ConsultasPacienteController
 {
     @FXML protected TableView<Consulta> tabela;
