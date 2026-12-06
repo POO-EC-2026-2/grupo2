@@ -246,11 +246,13 @@ grupo2/
 │   ├── UML/            ← casos de uso, diagramas de classes e de sequência
 │   ├── relatorios/     ← relatórios individuais
 │   ├── projeto/        ← documento inicial do projeto (PDF)
-│   └── javadoc/        ← documentação gerada
+│   └── notas/          ← anotações de apoio da equipe
 └── src/                ← projeto BlueJ (abrir esta pasta no BlueJ)
-    ├── App.java                       ← ponto de entrada (JavaFX)
-    ├── *.java                         ← entidades, repositórios, serviço e controllers
-    ├── *Test.java                     ← testes JUnit 5
+    ├── model/
+    │   ├── entidades/                 ← Usuario, Paciente, Medico, Diretor, Consulta, DisponibilidadeMedico
+    │   ├── persistencia/              ← Database e repositórios
+    │   └── servico/                   ← AgendamentoService
+    ├── controller/                    ← App (ponto de entrada), controllers e diálogos
     └── view/                          ← telas FXML
         ├── paginainicial.fxml         ← escolha do perfil
         ├── loginPACIENTE.fxml, loginMÉDICO.fxml, loginDIRETORIA.fxml
@@ -275,7 +277,7 @@ grupo2/
 
 1. Clonar o repositório e abrir a pasta `src` no BlueJ (**Projeto → Abrir projeto**).
 2. Clicar em **Compilar**. Sempre recompile depois de atualizar o código; sem isso o BlueJ roda as classes antigas.
-3. Clicar com o botão direito na classe `App` e escolher **Run JavaFX Application**.
+3. Clicar com o botão direito na classe `App` (pacote `controller`) e escolher **Run JavaFX Application**.
 
 Na primeira execução é criado o arquivo `hospital.db` (ignorado pelo Git) e um usuário da diretoria:
 
@@ -298,7 +300,7 @@ O CPF precisa ser válido (com os dígitos verificadores corretos). Para testes,
 
 ## Seção 7 - Testes
 
-São 80 testes automatizados com **JUnit 5**, nos arquivos `*Test.java` de `src/`. Eles usam um banco SQLite em memória, separado do `hospital.db`.
+São 309 testes automatizados com **JUnit 5**, nos arquivos `*Test.java`, que ficam no mesmo pacote da classe testada. Os testes com `FALHA` ou `BUG` no nome documentam defeitos conhecidos do backend e falham de propósito até serem corrigidos. Eles usam um banco SQLite em memória, separado do `hospital.db`.
 
 | Arquivo | O que testa |
 |---|---|
