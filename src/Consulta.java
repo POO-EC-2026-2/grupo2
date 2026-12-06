@@ -2,9 +2,6 @@ import java.time.LocalDateTime;
 import com.j256.ormlite.table.DatabaseTable;
 import com.j256.ormlite.field.DatabaseField;
 
-/**
- * Consulta marcada por um paciente com um médico.
- */
 @DatabaseTable(tableName = "Consulta")
 public class Consulta
 {
@@ -30,19 +27,16 @@ public class Consulta
     @DatabaseField(canBeNull = false)
     private String status;
 
-    // ---------------- pré-consulta (preenchida pelo paciente ao agendar)
     @DatabaseField private String sintomas;
     @DatabaseField private String inicioSintomas;
     @DatabaseField private String medicamentosEmUso;
     @DatabaseField private String alergias;
     @DatabaseField private String observacoesPaciente;
 
-    // ---------------- pós-consulta (preenchida pelo médico)
     @DatabaseField private String anotacoesMedico;
     @DatabaseField private String diagnostico;
     @DatabaseField private String prescricao;
 
-    /** construtor vazio exigido pelo ORMLite */
     public Consulta() { }
 
     public Consulta(int medicoId, int pacienteId, LocalDateTime dataHora, int duracaoMinutos) {
@@ -73,12 +67,6 @@ public class Consulta
         this.status = CANCELADA;
     }
 
-    // ------------------------------------------------------------ pré-consulta
-
-    /**
-     * Registra o pré-formulário do paciente. Sintomas e quando começaram são
-     * obrigatórios; os demais campos podem ficar em branco.
-     */
     public void registrarPreConsulta(String sintomas, String inicioSintomas, String medicamentosEmUso,
                                      String alergias, String observacoes) {
         if (sintomas == null || sintomas.isBlank())
@@ -99,9 +87,6 @@ public class Consulta
     public String getAlergias() { return texto(alergias); }
     public String getObservacoesPaciente() { return texto(observacoesPaciente); }
 
-    // ------------------------------------------------------------ pós-consulta
-
-    /** Registra as anotações do médico (anotações obrigatórias; diagnóstico e prescrição opcionais). */
     public void registrarPosConsulta(String anotacoes, String diagnostico, String prescricao) {
         if (!isAtiva())
             throw new IllegalStateException("Consulta cancelada não pode receber pós-consulta");
