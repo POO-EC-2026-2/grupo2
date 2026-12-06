@@ -9,6 +9,9 @@ import com.j256.ormlite.field.DataType;
 public class Paciente extends Usuario
 {   
     
+    public String enfermidade;
+    public Date admissão;
+    public Date retorno;
     
     
     
@@ -75,6 +78,7 @@ public class Paciente extends Usuario
     public String getsexo(){
         return this.sexo;
     }
+    
 
 //End GetterSetterExtension Source Code
 

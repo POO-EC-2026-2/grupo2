@@ -2,10 +2,16 @@ package Model.Entities;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import com.j256.ormlite.table.DatabaseTable;
+import com.j256.ormlite.field.DatabaseField;
 
+@DatabaseTable(tableName = "Medico")
 public class Medico extends Usuario
 {
+    @DatabaseField
     private String crm;
+
+    @DatabaseField
     private String ufcrm;
     
     
