@@ -8,14 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Regras de negócio do agendamento (camada "Model" do MVC).
- *
- * Os Controllers do JavaFX só chamam os métodos daqui:
- *  - tela do médico:   adicionarDisponibilidade / listarDisponibilidades / removerDisponibilidade
- *  - tela do paciente: listarHorariosDisponiveis -> agendar
- *  - ambos:            consultasDoPaciente / consultasDoMedico / cancelar
- */
 public class AgendamentoService
 {
     private final DisponibilidadeRepository disponibilidades;
@@ -26,13 +18,9 @@ public class AgendamentoService
         this.consultas = new ConsultaRepository(database);
     }
 
-    // ------------------------------------------------------------------ médico
-
-    /** O médico cadastra um bloco semanal de atendimento. */
     public DisponibilidadeMedico adicionarDisponibilidade(int medicoId, DayOfWeek dia,
             LocalTime inicio, LocalTime fim, int duracaoMinutos,
             LocalDate validoDe, LocalDate validoAte) {
-        // o construtor valida os dados (ids, nulos, horários, duração)
         DisponibilidadeMedico nova = new DisponibilidadeMedico(
                 medicoId, dia, inicio, fim, duracaoMinutos, validoDe, validoAte);
         for (DisponibilidadeMedico d : disponibilidades.loadByMedico(medicoId)) {
@@ -51,12 +39,6 @@ public class AgendamentoService
         disponibilidades.delete(d);
     }
 
-    // ---------------------------------------------------------------- paciente
-
-    /**
-     * Horários livres do médico entre as datas (inclusivas), agrupados por dia.
-     * Já exclui horários ocupados e horários que já passaram.
-     */
     public Map<LocalDate, List<LocalTime>> listarHorariosDisponiveis(int medicoId, LocalDate de, LocalDate ate) {
         if (de == null || ate == null || ate.isBefore(de))
             throw new IllegalArgumentException("Período de busca inválido");
@@ -69,8 +51,6 @@ public class AgendamentoService
             List<LocalTime> livres = new ArrayList<LocalTime>();
             for (DisponibilidadeMedico d : agenda) {
                 if (!d.valeNaData(dia)) continue;
-                // conta em minutos do dia: com LocalTime o horário "dava a volta" na
-                // meia-noite (ex.: turno até 23:59) e o laço nunca terminava
                 int dur = d.getDuracaoMinutos();
                 int fimBloco = d.getHoraFim().toSecondOfDay() / 60;
                 for (int m = d.getHoraInicio().toSecondOfDay() / 60; m + dur <= fimBloco; m += dur) {
@@ -89,10 +69,6 @@ public class AgendamentoService
         return resultado;
     }
 
-    /**
-     * Agenda a consulta. Valida que o horário é um slot real da agenda do médico
-     * e que ainda está livre (proteção contra dois pacientes no mesmo horário).
-     */
     public synchronized Consulta agendar(int medicoId, int pacienteId, LocalDateTime dataHora) {
         if (medicoId <= 0 || pacienteId <= 0)
             throw new IllegalArgumentException("IDs de médico e paciente devem ser positivos");
@@ -124,18 +100,13 @@ public class AgendamentoService
 
     public void cancelar(Consulta consulta) {
         if (consulta == null) throw new IllegalArgumentException("Consulta não pode ser nula");
-        consulta.cancelar(); // lança IllegalStateException se já estiver cancelada
-        try {
+        consulta.cancelar(); 
             consultas.update(consulta);
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao cancelar consulta", e);
         }
     }
 
-    /**
-     * Agenda a consulta já com o pré-formulário do paciente. O formulário é
-     * validado antes, então nenhuma consulta fica salva sem ele.
-     */
     public synchronized Consulta agendarComPreConsulta(int medicoId, int pacienteId, LocalDateTime dataHora,
             String sintomas, String inicioSintomas, String medicamentos, String alergias, String observacoes) {
         new Consulta(1, 1, LocalDateTime.now(), 1)
@@ -146,7 +117,6 @@ public class AgendamentoService
         return c;
     }
 
-    /** Paciente altera o pré-formulário de uma consulta ainda ativa. */
     public void atualizarPreConsulta(Consulta c, String sintomas, String inicioSintomas,
             String medicamentos, String alergias, String observacoes) {
         if (c == null) throw new IllegalArgumentException("Consulta não pode ser nula");
@@ -155,7 +125,6 @@ public class AgendamentoService
         salvar(c);
     }
 
-    /** Médico registra o pós-consulta. */
     public void registrarPosConsulta(Consulta c, String anotacoes, String diagnostico, String prescricao) {
         if (c == null) throw new IllegalArgumentException("Consulta não pode ser nula");
         c.registrarPosConsulta(anotacoes, diagnostico, prescricao);
@@ -178,9 +147,6 @@ public class AgendamentoService
         return consultas.loadDoMedico(medicoId);
     }
 
-    // ---------------------------------------------------------------- auxiliares
-
-    /** Bloco da agenda em que dataHora é exatamente o início de um slot. */
     private DisponibilidadeMedico encontrarBloco(int medicoId, LocalDateTime dataHora) {
         LocalTime hora = dataHora.toLocalTime();
         for (DisponibilidadeMedico d : disponibilidades.loadByMedico(medicoId)) {
