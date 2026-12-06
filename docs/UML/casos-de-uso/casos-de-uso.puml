@@ -38,6 +38,7 @@ Medico --> UC10
 Medico --> UC07
 
 Diretoria --> UC01
+Diretoria --> UC04
 Diretoria --> UC11
 Diretoria --> UC12
 @enduml

@@ -1,34 +1,46 @@
 @startuml
-title Sequencia - Pre-Atendimento e Anotacoes da Consulta (Planejado / Telas FXML)
+title Sequencia - Pre-Consulta e Pos-Consulta (Implementado em Java)
 
 actor Paciente
 actor Medico
-participant Interface
-participant Sistema
+participant PreConsultaDialog
+participant VerificarConsultaController
+participant MedicoHomeController
+participant AgendamentoService
 participant Consulta
+participant ConsultaRepository
 participant Database
 
-Paciente -> Interface : abrir consulta agendada
-Interface -> Sistema : buscarConsulta(consultaId)
-Sistema -> Database : carregar Consulta
-Database --> Sistema : dados da consulta
-Sistema --> Interface : exibir detalhes
-Paciente -> Interface : informar motivo, sintomas e medicamentos
-Interface -> Sistema : salvarPreAtendimento(consultaId, texto)
-Sistema -> Consulta : associarPreAtendimento(texto)
-Sistema -> Database : UPDATE Consulta / PreAtendimento
-Database --> Sistema : salvo
-Sistema --> Paciente : dados registrados
+group UC05 - Pre-Consulta ao Agendar
+  Paciente -> PreConsultaDialog : preencher sintomas, inicio, medicamentos, alergias e observacoes
+  PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(medicoId, pacienteId, dataHora, ...)
+  AgendamentoService -> Consulta : pre-valida registrarPreConsulta(...)
+  AgendamentoService -> AgendamentoService : agendar(medicoId, pacienteId, dataHora)
+  AgendamentoService -> Consulta : registrarPreConsulta(sintomas, inicio, meds, alergias, obs)
+  AgendamentoService -> ConsultaRepository : update(consulta)
+  ConsultaRepository -> Database : UPDATE Consulta (dados pre-consulta)
+  Database --> ConsultaRepository : ok
+  AgendamentoService --> Paciente : consulta salva com pre-formulario
+end
 
-Medico -> Interface : abrir detalhes do paciente no dia
-Interface -> Sistema : consultarDetalhesPaciente(consultaId)
-Sistema -> Database : buscar dados do paciente e pre-atendimento
-Database --> Sistema : dados completos
-Sistema --> Medico : exibir ficha e pre-atendimento
-Medico -> Interface : preencher e salvar anotacoes clinicas
-Interface -> Sistema : salvarAnotacoes(consultaId, anotacoes)
-Sistema -> Consulta : registrarAnotacoes(anotacoes)
-Sistema -> Database : salvar anotacoes da consulta
-Database --> Sistema : salvo
-Sistema --> Medico : anotacoes salvas
+group UC05 - Editar Pre-Consulta Existente
+  Paciente -> VerificarConsultaController : editarPreConsulta()
+  VerificarConsultaController -> PreConsultaDialog : abrir(titulo, consultaExistente, acao)
+  PreConsultaDialog -> AgendamentoService : atualizarPreConsulta(consulta, ...)
+  AgendamentoService -> Consulta : registrarPreConsulta(...)
+  AgendamentoService -> ConsultaRepository : update(consulta)
+  ConsultaRepository -> Database : UPDATE Consulta
+  Database --> ConsultaRepository : ok
+  VerificarConsultaController --> Paciente : "Pre-consulta salva."
+end
+
+group UC10 - Pos-Consulta pelo Medico
+  Medico -> MedicoHomeController : abrirConsulta(c) e preencher anotacoes, diagnostico e prescricao
+  MedicoHomeController -> AgendamentoService : registrarPosConsulta(consulta, anotacoes, diagnostico, prescricao)
+  AgendamentoService -> Consulta : registrarPosConsulta(anotacoes, diagnostico, prescricao)
+  AgendamentoService -> ConsultaRepository : update(consulta)
+  ConsultaRepository -> Database : UPDATE Consulta (dados pos-consulta)
+  Database --> ConsultaRepository : ok
+  AgendamentoService --> Medico : pos-consulta registrado
+end
 @enduml

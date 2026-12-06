@@ -19,12 +19,20 @@ Database --> ConsultaRepository : List<Consulta>
 ConsultaRepository --> AgendamentoService : consultas ocupadas
 AgendamentoService --> Paciente : Map<LocalDate, List<LocalTime>> (horarios livres)
 
+note over Paciente, AgendamentoService
+  Na interface JavaFX (ConcluirAgendamentoController), a confirmacao passa
+  por PreConsultaDialog -> AgendamentoService.agendarComPreConsulta(...),
+  que invoca agendar(...) abaixo.
+end note
+
 Paciente -> AgendamentoService : agendar(medicoId, pacienteId, dataHora)
 AgendamentoService -> AgendamentoService : encontrarBloco(medicoId, dataHora)
+AgendamentoService -> ConsultaRepository : loadDoPaciente(pacienteId)
+ConsultaRepository --> AgendamentoService : checa conflito de horario do paciente
 AgendamentoService -> ConsultaRepository : loadAtivasDoMedico(medicoId, dia, dia)
-ConsultaRepository --> AgendamentoService : consultas do dia
+ConsultaRepository --> AgendamentoService : checa conflito na agenda do medico
 
-alt Slot valido, no futuro e sem conflito
+alt Slot valido, no futuro e sem conflitos
   AgendamentoService -> ConsultaRepository : create(new Consulta(medicoId, pacienteId, dataHora, duracao))
   ConsultaRepository -> Database : INSERT Consulta (status = AGENDADA)
   Database --> ConsultaRepository : ok

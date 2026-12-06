@@ -1,27 +1,37 @@
 @startuml
-title Sequencia - Cadastro Geral pela Diretoria (Planejado / Telas FXML)
+title Sequencia - Cadastro Geral e Agendamento pela Diretoria (Implementado em Java)
 
-actor Diretoria
-participant Interface
-participant Sistema
-participant MedicoRepository
-participant PacienteRepository
+actor Diretor
+participant DiretoriaHomeController
+participant CadastroDialog
+participant PreConsultaDialog
+participant "MedicoRepository / PacienteRepository" as Repo
+participant AgendamentoService
 participant Database
 
-Diretoria -> Interface : acessar Cadastro Geral
-alt Cadastrar ou listar medicos
-  Diretoria -> Interface : preencher dados do medico (nome, CRM, especialidade, dias)
-  Interface -> Sistema : cadastrarMedico(dados)
-  Sistema -> MedicoRepository : create(medico)
-  MedicoRepository -> Database : INSERT Medico
-  Database --> MedicoRepository : ok
-  MedicoRepository --> Diretoria : medico cadastrado
-else Consultar pacientes cadastrados
-  Diretoria -> Interface : abrir Pacientes Cadastrados
-  Interface -> Sistema : listarPacientes()
-  Sistema -> PacienteRepository : loadAll()
-  PacienteRepository -> Database : SELECT * FROM Paciente
-  Database --> PacienteRepository : List<Paciente>
-  PacienteRepository --> Diretoria : exibir pacientes cadastrados
+alt UC11 / UC12 - Cadastro Geral (Medico ou Paciente)
+  Diretor -> DiretoriaHomeController : cadastroGeral()
+  DiretoriaHomeController -> CadastroDialog : abrir(null)
+  Diretor -> CadastroDialog : preencher dados e salvar
+  CadastroDialog -> Repo : create(usuario)
+  Repo -> Repo : verificar duplicidade via loadByCPF(cpf)
+  Repo -> Database : INSERT Medico / Paciente
+  Database --> Repo : ok
+  Repo --> DiretoriaHomeController : Optional<Usuario>
+  DiretoriaHomeController --> Diretor : confirmacao (App.info)
+else UC04 (via Diretoria) - Agendar Consulta para Paciente
+  Diretor -> DiretoriaHomeController : agendarConsulta()
+  opt Novo paciente na hora ("Cadastrar paciente")
+    DiretoriaHomeController -> CadastroDialog : abrir(PACIENTE)
+    CadastroDialog -> Repo : create(paciente)
+  end
+  DiretoriaHomeController -> AgendamentoService : listarHorariosDisponiveis(medicoId, de, ate)
+  AgendamentoService --> DiretoriaHomeController : horarios livres
+  DiretoriaHomeController -> PreConsultaDialog : abrir(titulo, null, acao)
+  PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(...)
+  AgendamentoService -> Database : INSERT / UPDATE Consulta
+  Database --> AgendamentoService : ok
+  AgendamentoService --> DiretoriaHomeController : Consulta
+  DiretoriaHomeController --> Diretor : consulta agendada para o paciente
 end
 @enduml

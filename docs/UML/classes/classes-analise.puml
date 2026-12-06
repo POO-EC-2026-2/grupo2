@@ -3,6 +3,7 @@ title Diagrama de Classes de Analise - Sistema Prosaude
 left to right direction
 
 abstract class Usuario {
+  # id
   # nome
   # cpf
   # dataNascimento
@@ -20,8 +21,7 @@ class Medico {
   - especialidade
 }
 
-class Diretoria {
-  - cargo
+class Diretor {
 }
 
 class DisponibilidadeMedico {
@@ -37,30 +37,25 @@ class Consulta {
   - dataHora
   - duracaoMinutos
   - status
-}
-
-class PreAtendimento <<Planejado>> {
-  - motivo
   - sintomas
+  - inicioSintomas
   - medicamentosEmUso
-}
-
-class AnotacaoConsulta <<Planejado>> {
-  - observacoesClinicas
-  - dataRegistro
+  - alergias
+  - observacoesPaciente
+  - anotacoesMedico
+  - diagnostico
+  - prescricao
 }
 
 Usuario <|-- Paciente
 Usuario <|-- Medico
-Usuario <|-- Diretoria
+Usuario <|-- Diretor
 
 Medico "1" -- "0..*" DisponibilidadeMedico : disponibiliza >
 Medico "1" -- "0..*" Consulta : atende >
 Paciente "1" -- "0..*" Consulta : realiza >
 
-Consulta "1" *-- "0..1" PreAtendimento : contem >
-Consulta "1" *-- "0..1" AnotacaoConsulta : registra >
-
-Diretoria "1" ..> "0..*" Medico : cadastra >
-Diretoria "1" ..> "0..*" Paciente : consulta/cadastra >
+Diretor "1" ..> "0..*" Medico : cadastra >
+Diretor "1" ..> "0..*" Paciente : cadastra >
+Diretor "1" ..> "0..*" Consulta : agenda >
 @enduml

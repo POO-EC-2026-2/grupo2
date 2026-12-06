@@ -1,55 +1,62 @@
 @startuml
-title Diagrama de Classes de Implementacao - Codigo Atual (src / Model)
+title Diagrama de Classes de Implementacao - Sistema Prosaude (Pos PR #11)
 top to bottom direction
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 30
 
-package "Model.Entities" {
+package "Entidades (Domain)" {
   abstract class Usuario {
-    # idade: int
+    # id: int
     # nome: String
     # CPF: String
     # birthday: Date
     # endereco: String
     # sexo: String
     # senha: String
+    # idadeMinima(): int
+    + getId(): int
+    + setId(id: int): void
+    + getnome(): String
+    + setnome(nome: String): void
+    + getCPF(): String
+    + setCPF(cpf: String): void
+    + {static} normalizarCPF(cpf: String): String
+    + getBirthday(): Date
+    + setBirthday(birthday: Date): void
+    + getIdade(): int
+    + printBirthday(): String
+    + getendereco(): String
+    + setendereco(endereco: String): void
+    + getsexo(): String
+    + setsexo(sexo: String): void
+    + setSenha(senha: String): void
+    + verificarSenha(tentativa: String): boolean
+    + toString(): String
   }
 
   class Paciente {
-    + printBirthday(): String
-    + getidade(): int
-    + setId(id: int): void
-    + getnome(): String
-    + setnome(nome: String): void
-    + getCPF(): String
-    + setCPF(CPF: String): void
-    + getBirthday(): Date
-    + setBirthday(birthday: Date): void
-    + getendereco(): String
-    + setendereco(endereco: String): void
-    + getsexo(): String
-    + setsexo(sexo: String): void
+    + Paciente()
+  }
+
+  class Diretor {
+    + Diretor()
   }
 
   class Medico {
+    + {static} UFS: List<String>
     - crm: String
     - ufcrm: String
-    + printBirthday(): String
+    - especialidade: String
+    + Medico()
+    # idadeMinima(): int
     + getCRM(): String
     + setCRM(crm: String): void
     + getufcrm(): String
-    + setufcrm(ufcrm: String): void
-    + getidade(): int
-    + setId(id: int): void
-    + getnome(): String
-    + setnome(nome: String): void
-    + getCPF(): String
-    + setCPF(CPF: String): void
-    + getBirthday(): Date
-    + setBirthday(birthday: Date): void
-    + getendereco(): String
-    + setendereco(endereco: String): void
-    + getsexo(): String
-    + setsexo(sexo: String): void
+    + setufcrm(uf: String): void
+    + getEspecialidade(): String
+    + setEspecialidade(especialidade: String): void
   }
 
   class DisponibilidadeMedico {
@@ -62,7 +69,7 @@ package "Model.Entities" {
     - validoDe: String
     - validoAte: String
     + DisponibilidadeMedico()
-    + DisponibilidadeMedico(medicoId: int, dia: DayOfWeek, inicio: LocalTime, fim: LocalTime, duracaoMinutos: int, validoDe: LocalDate, validoAte: LocalDate)
+    + DisponibilidadeMedico(...)
     + valeNaData(data: LocalDate): boolean
     + getId(): int
     + getMedicoId(): int
@@ -84,8 +91,16 @@ package "Model.Entities" {
     - dataHora: String
     - duracaoMinutos: int
     - status: String
+    - sintomas: String
+    - inicioSintomas: String
+    - medicamentosEmUso: String
+    - alergias: String
+    - observacoesPaciente: String
+    - anotacoesMedico: String
+    - diagnostico: String
+    - prescricao: String
     + Consulta()
-    + Consulta(medicoId: int, pacienteId: int, dataHora: LocalDateTime, duracaoMinutos: int)
+    + Consulta(...)
     + getId(): int
     + getMedicoId(): int
     + getPacienteId(): int
@@ -95,11 +110,42 @@ package "Model.Entities" {
     + getStatus(): String
     + isAtiva(): boolean
     + cancelar(): void
+    + registrarPreConsulta(...): void
+    + temPreConsulta(): boolean
+    + getSintomas(): String
+    + getInicioSintomas(): String
+    + getMedicamentosEmUso(): String
+    + getAlergias(): String
+    + getObservacoesPaciente(): String
+    + registrarPosConsulta(...): void
+    + temPosConsulta(): boolean
+    + getAnotacoesMedico(): String
+    + getDiagnostico(): String
+    + getPrescricao(): String
     + toString(): String
   }
 }
 
-package "Model.Persistence" {
+package "Service" {
+  class AgendamentoService {
+    - disponibilidades: DisponibilidadeRepository
+    - consultas: ConsultaRepository
+    + AgendamentoService(database: Database)
+    + adicionarDisponibilidade(...): DisponibilidadeMedico
+    + listarDisponibilidades(medicoId: int): List<DisponibilidadeMedico>
+    + removerDisponibilidade(d: DisponibilidadeMedico): void
+    + listarHorariosDisponiveis(medicoId: int, de: LocalDate, ate: LocalDate): Map<LocalDate, List<LocalTime>>
+    + agendar(medicoId: int, pacienteId: int, dataHora: LocalDateTime): Consulta
+    + agendarComPreConsulta(...): Consulta
+    + atualizarPreConsulta(...): void
+    + registrarPosConsulta(...): void
+    + cancelar(consulta: Consulta): void
+    + consultasDoPaciente(pacienteId: int): List<Consulta>
+    + consultasDoMedico(medicoId: int): List<Consulta>
+  }
+}
+
+package "Persistencia & Repositorios" {
   class Database {
     - databaseName: String
     - connection: JdbcConnectionSource
@@ -107,21 +153,29 @@ package "Model.Persistence" {
     + getConnection(): JdbcConnectionSource
     + close(): void
   }
-}
 
-package "Model.Repositories" {
+  class "UsuarioRepository<T extends Usuario>" as UsuarioRepository {
+    # dao: Dao<T, Integer>
+    + UsuarioRepository(database: Database, tipo: Class<T>)
+    + create(usuario: T): T
+    + update(usuario: T): void
+    + delete(usuario: T): void
+    + loadFromId(id: int): T
+    + loadByCPF(cpf: String): T
+    + loadAll(): List<T>
+    + count(): long
+  }
+
   class PacienteRepository {
-    - {static} database: Database
-    - {static} dao: Dao<Paciente, Integer>
-    - loadedPacientes: List<Paciente>
-    - loadedPaciente: Paciente
     + PacienteRepository(database: Database)
-    + {static} setDatabase(database: Database): void
-    + create(Paciente: Paciente): Paciente
-    + update(paciente: Paciente): void
-    + delete(paciente: Paciente): void
-    + loadFromId(id: int): Paciente
-    + loadAll(): List<Paciente>
+  }
+
+  class MedicoRepository {
+    + MedicoRepository(database: Database)
+  }
+
+  class DiretorRepository {
+    + DiretorRepository(database: Database)
   }
 
   class DisponibilidadeRepository {
@@ -144,28 +198,142 @@ package "Model.Repositories" {
   }
 }
 
-package "Service" {
-  class AgendamentoService {
-    - disponibilidades: DisponibilidadeRepository
-    - consultas: ConsultaRepository
-    + AgendamentoService(database: Database)
-    + adicionarDisponibilidade(medicoId: int, dia: DayOfWeek, inicio: LocalTime, fim: LocalTime, duracaoMinutos: int, validoDe: LocalDate, validoAte: LocalDate): DisponibilidadeMedico
-    + listarDisponibilidades(medicoId: int): List<DisponibilidadeMedico>
-    + removerDisponibilidade(d: DisponibilidadeMedico): void
-    + listarHorariosDisponiveis(medicoId: int, de: LocalDate, ate: LocalDate): Map<LocalDate, List<LocalTime>>
-    + agendar(medicoId: int, pacienteId: int, dataHora: LocalDateTime): Consulta
-    + cancelar(consulta: Consulta): void
-    + consultasDoPaciente(pacienteId: int): List<Consulta>
-    + consultasDoMedico(medicoId: int): List<Consulta>
-    - encontrarBloco(medicoId: int, dataHora: LocalDateTime): DisponibilidadeMedico
-    - {static} conflita(ocupadas: List<Consulta>, inicio: LocalDateTime, fim: LocalDateTime): boolean
-    - {static} sobrepoeHorario(d: DisponibilidadeMedico, inicio: LocalTime, fim: LocalTime): boolean
-    - {static} sobrepoePeriodo(d: DisponibilidadeMedico, de: LocalDate, ate: LocalDate): boolean
+package "View / Controllers (JavaFX)" {
+  class App {
+    + {static} UNIDADE: String
+    + {static} FORMATO_DATA_HORA: DateTimeFormatter
+    + {static} CPF_DIRETORIA_PADRAO: String
+    + {static} SENHA_DIRETORIA_PADRAO: String
+    + {static} pacientes: PacienteRepository
+    + {static} medicos: MedicoRepository
+    + {static} diretores: DiretorRepository
+    + {static} agendamento: AgendamentoService
+    + {static} pacienteLogado: Paciente
+    + {static} medicoLogado: Medico
+    + {static} diretorLogado: Diretor
+    + {static} medicoSelecionado: Medico
+    + {static} consultaSelecionada: Consulta
+    + start(stage: Stage): void
+    + stop(): void
+    + {static} trocarTela(caminho: String): void
+    + {static} sair(): void
+    + {static} formatar(dataHora: LocalDateTime): String
+    + {static} medico(id: int): Medico
+    + {static} erro(mensagem: String): void
+    + {static} info(mensagem: String): void
+    + {static} confirmar(mensagem: String): boolean
+    + {static} getPalco(): Stage
+    + {static} main(args: String[]): void
+  }
+
+  abstract class LoginController {
+    # campoCPF: TextField
+    # campoSenha: PasswordField
+    # {abstract} buscar(cpf: String): Usuario
+    # {abstract} abrirInicio(usuario: Usuario): void
+    # tipoCadastro(): String
+    # entrar(): void
+    # criarConta(): void
+    # voltar(): void
+  }
+
+  class LoginPacienteController
+  class LoginMedicoController
+  class LoginDiretoriaController
+
+  class PaginaInicialController {
+    - abrirPaciente(): void
+    - abrirMedico(): void
+    - abrirDiretoria(): void
+  }
+
+  class PacienteHomeController {
+    - agendarConsulta(): void
+    - consultasAgendadas(): void
+    - consultasAnteriores(): void
+    - voltar(): void
+  }
+
+  class MedicoHomeController {
+    - consultarAgenda(): void
+    - meusHorarios(): void
+    - voltar(): void
+    - abrirConsulta(c: Consulta): void
+  }
+
+  class DiretoriaHomeController {
+    - cadastroGeral(): void
+    - agendarConsulta(): void
+    - voltar(): void
+  }
+
+  class DadosPacienteController {
+    # campoNome: TextField
+    # campoCPF: TextField
+    # campoSexo: TextField
+    # campoNascimento: TextField
+    # campoIdade: TextField
+    + initialize(): void
+    # alterar(): void
+    # salvar(): void
+    # voltar(): void
+  }
+
+  class SelecionarMedicoController {
+    + initialize(): void
+  }
+
+  class ConcluirAgendamentoController {
+    + initialize(): void
+    - agendar(): void
+  }
+
+  class ConsultaAgendadaController {
+    + initialize(): void
+    # concluir(): void
+  }
+
+  class VerificarConsultaController {
+    + initialize(): void
+    - cancelarConsulta(): void
+    - editarPreConsulta(): void
+    - voltarParaLista(): void
+  }
+
+  abstract class ConsultasPacienteController {
+    # {abstract} mostrar(c: Consulta, agora: LocalDateTime): boolean
+    # {abstract} textoVazio(): String
+    + initialize(): void
+    # textoData(c: Consulta): String
+    # voltar(): void
+  }
+
+  class ConsultasAgendadasController
+  class ConsultasAntigasController
+
+  class EmConstrucaoController {
+    + initialize(): void
+    - voltar(): void
+  }
+
+  class CadastroDialog {
+    + {static} PACIENTE: String
+    + {static} MEDICO: String
+    + {static} abrir(tipoFixo: String): Optional<Usuario>
+  }
+
+  class PreConsultaDialog {
+    + {static} abrir(titulo: String, existente: Consulta, acao: Consumer<String[]>): boolean
   }
 }
 
 Usuario <|-- Paciente
 Usuario <|-- Medico
+Usuario <|-- Diretor
+
+UsuarioRepository <|-- PacienteRepository
+UsuarioRepository <|-- MedicoRepository
+UsuarioRepository <|-- DiretorRepository
 
 Medico "1" ..> "0..*" DisponibilidadeMedico : medicoId
 Medico "1" ..> "0..*" Consulta : medicoId
@@ -177,10 +345,46 @@ AgendamentoService ..> Database
 AgendamentoService ..> DisponibilidadeMedico
 AgendamentoService ..> Consulta
 
-PacienteRepository --> Database
-PacienteRepository ..> Paciente
+UsuarioRepository --> Database
 DisponibilidadeRepository --> Database
-DisponibilidadeRepository ..> DisponibilidadeMedico
 ConsultaRepository --> Database
-ConsultaRepository ..> Consulta
+
+LoginController <|-- LoginPacienteController
+LoginController <|-- LoginMedicoController
+LoginController <|-- LoginDiretoriaController
+
+DadosPacienteController <|-- SelecionarMedicoController
+DadosPacienteController <|-- ConcluirAgendamentoController
+ConsultaAgendadaController <|-- VerificarConsultaController
+ConsultasPacienteController <|-- ConsultasAgendadasController
+ConsultasPacienteController <|-- ConsultasAntigasController
+
+App *-- PacienteRepository
+App *-- MedicoRepository
+App *-- DiretorRepository
+App *-- AgendamentoService
+App ..> PaginaInicialController
+App ..> LoginController
+App ..> PacienteHomeController
+App ..> MedicoHomeController
+App ..> DiretoriaHomeController
+App ..> DadosPacienteController
+App ..> ConsultaAgendadaController
+App ..> ConsultasPacienteController
+App ..> EmConstrucaoController
+App ..> CadastroDialog
+App ..> PreConsultaDialog
+
+' Organiza View/Controllers em duas faixas para nao alargar demais a imagem
+App -[hidden]-> PaginaInicialController
+App -[hidden]-> EmConstrucaoController
+PaginaInicialController -[hidden]-> LoginController
+PacienteHomeController -[hidden]-> DadosPacienteController
+MedicoHomeController -[hidden]-> ConsultaAgendadaController
+DiretoriaHomeController -[hidden]-> ConsultasPacienteController
+
+' Empilha as camadas verticalmente de forma centralizada
+LoginMedicoController -[hidden]-> AgendamentoService
+AgendamentoService -[hidden]-> Usuario
+Usuario -[hidden]-> UsuarioRepository
 @enduml
