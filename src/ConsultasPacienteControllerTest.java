@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 
 public class ConsultasPacienteControllerTest {
 
-    // Subclasse concreta mínima para testar a classe abstrata ConsultasPacienteController
     private static class ConsultasPacienteConcreto extends ConsultasPacienteController {
         @Override
         protected boolean mostrar(Consulta c, LocalDateTime agora) {
@@ -57,7 +56,6 @@ public class ConsultasPacienteControllerTest {
 
     @Test
     public void ct195_FALHA_textoDataEstouraNullPointerExceptionQuandoConsultaForNula() {
-        // FALHA REAL DO CÓDIGO: textoData(null) chama c.getDataHora() sem validar se c é null!
         assertThrows(IllegalArgumentException.class, () -> controller.textoData(null),
                 "FALHA ENCONTRADA: textoData(null) deveria lançar IllegalArgumentException em vez de NullPointerException.");
     }
