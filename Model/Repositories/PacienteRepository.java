@@ -2,7 +2,7 @@ package Model.Repositories;
 import Model.Entities.Paciente;
 import Model.Entities.Medico;
 import Model.Entities.Usuario;
-import Model.Persistencia.Database;
+import Model.Persistence.Database;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.dao.Dao;
 import java.sql.SQLException;
