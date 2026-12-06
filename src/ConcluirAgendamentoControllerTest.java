@@ -67,7 +67,6 @@ public class ConcluirAgendamentoControllerTest {
     public void ct271_FALHA_BACKEND_initializeEstouraNullPointerQuandoMedicoSelecionadoForNulo() {
         App.medicoSelecionado = null;
 
-        // BUG PARA O BACKEND: initialize() acessa App.medicoSelecionado.getnome() sem validar se médico foi selecionado!
         assertThrows(IllegalStateException.class, () -> {
             controller.initialize();
         }, "BUG BACKEND: initialize() deveria lançar IllegalStateException se App.medicoSelecionado for null, mas estoura NullPointerException.");
@@ -78,7 +77,6 @@ public class ConcluirAgendamentoControllerTest {
         App.pacienteLogado = null;
         App.medicoSelecionado = new Medico();
 
-        // BUG PARA O BACKEND: concluir() tenta acessar App.pacienteLogado.getId() ou comboHorario sem validar sessão!
         assertThrows(IllegalStateException.class, () -> {
             Method concluir = ConcluirAgendamentoController.class.getDeclaredMethod("concluir");
             concluir.setAccessible(true);
