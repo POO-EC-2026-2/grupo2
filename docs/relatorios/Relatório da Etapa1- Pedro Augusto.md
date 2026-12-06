@@ -20,7 +20,7 @@ Na Etapa 1, trabalhei no back-end do sistema: criei as entidades Médico, Pacien
 
 ## Commits produzidos
 
-Os commits abaixo são de minha autoria no repositório do grupo, do mais recente ao mais antigo. Cada código pode ser aberto em `https://github.com/POO-EC-2026-2/grupo2/commit/[código]`.
+Os commits abaixo são de minha autoria no repositório do grupo, do mais recente ao mais antigo. Cada código pode ser aberto em `https://github.com/POO-EC-2026-2/grupo2/backend-`.
 
 | Data | Commit | Mensagem | O que foi feito |
 | --- | --- | --- | --- |
