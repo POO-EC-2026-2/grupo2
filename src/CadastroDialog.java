@@ -13,20 +13,11 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 
-/**
- * Formulário de cadastro de Paciente ou Médico.
- * Usado pela diretoria ("Cadastro geral") e pelo botão "Criar conta" das telas de login.
- */
 public class CadastroDialog
 {
     public static final String PACIENTE = "Paciente";
     public static final String MEDICO = "Médico";
 
-    /**
-     * Abre o formulário e salva no banco.
-     * @param tipoFixo PACIENTE ou MEDICO para travar o tipo; null para deixar escolher
-     * @return o usuário cadastrado, ou vazio se cancelou
-     */
     public static Optional<Usuario> abrir(String tipoFixo) {
         ComboBox<String> tipo = new ComboBox<>(FXCollections.observableArrayList(PACIENTE, MEDICO));
         tipo.setValue(tipoFixo == null ? PACIENTE : tipoFixo);
@@ -75,13 +66,11 @@ public class CadastroDialog
         dialogo.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         Usuario[] criado = new Usuario[1];
-        // valida ao clicar em OK; se der erro, mostra a mensagem e mantém o formulário aberto
         dialogo.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             try {
                 Usuario u = MEDICO.equals(tipo.getValue()) ? new Medico() : new Paciente();
                 u.setnome(nome.getText());
                 u.setCPF(cpf.getText());
-                // o DatePicker só guarda o texto digitado quando perde o foco; força a leitura
                 if (!nascimento.getEditor().getText().isBlank())
                     nascimento.setValue(nascimento.getConverter().fromString(nascimento.getEditor().getText()));
                 if (nascimento.getValue() == null)
