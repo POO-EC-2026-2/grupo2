@@ -65,7 +65,6 @@ public class ConsultaAgendadaControllerTest {
             App.medicos = new MedicoRepository(db);
             App.consultaSelecionada = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
 
-            // BUG PARA O BACKEND: Quando App.consultaSelecionada != null, initialize() acessa labelUnidade.setText() sem checar null!
             assertThrows(IllegalStateException.class, () -> controller.initialize(),
                     "BUG BACKEND: initialize() deveria validar componentes FXML antes de invocar setText().");
         } finally {
