@@ -124,7 +124,6 @@ public class ConsultaRepositoryTest {
 
         Consulta noInicioExato = repo.create(new Consulta(1, 10, inicio.atTime(0, 0), 30));
         Consulta noFimExato = repo.create(new Consulta(1, 11, fim.atTime(23, 30), 30));
-        // 00:00 do dia seguinte NÃO deve ser incluído
         repo.create(new Consulta(1, 12, fim.plusDays(1).atTime(0, 0), 30));
 
         List<Consulta> ativas = repo.loadAtivasDoMedico(1, inicio, fim);
@@ -168,7 +167,6 @@ public class ConsultaRepositoryTest {
     public void ct148_FALHA_updateSilenciaQuandoConsultaNaoExisteNoBanco() {
         Consulta naoPersistida = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
 
-        // FALHA REAL DO CÓDIGO: update() de objeto com id=0 retorna 0 linhas afetadas sem lançar exceção!
         assertThrows(IllegalArgumentException.class, () -> repo.update(naoPersistida),
                 "FALHA ENCONTRADA: ConsultaRepository.update() silenciou a atualização de consulta inexistente (id=0).");
     }
