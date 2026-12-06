@@ -10,7 +10,7 @@
 <?import javafx.scene.shape.Polygon?>
 <?import javafx.scene.text.Font?>
 
-<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ConcluirAgendamentoController">
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ConcluirAgendamentoController">
    <children>
       <Label layoutX="24.0" layoutY="14.0" text="Paciente" textFill="#1e293b">
          <font>
@@ -88,7 +88,7 @@
             <Font size="13.0" />
          </font>
       </Label>
-      <ListView fx:id="listaHorarios" layoutX="63.0" layoutY="380.0" prefHeight="55.0" prefWidth="540.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <ListView fx:id="listaHorarios" layoutX="63.0" layoutY="380.0" prefHeight="55.0" prefWidth="540.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
       <Label layoutX="87.0" layoutY="358.0" text="Horários livres nos próximos 30 dias (clique para escolher):">
          <font>
             <Font size="16.0" />
