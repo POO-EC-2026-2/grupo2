@@ -1,3 +1,7 @@
+package src;
+import java.sql.SQLException;
+import java.util.Calendar;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -344,4 +348,286 @@ service.removerDisponibilidade(null);
 
         assertThrows(IllegalStateException.class, () -> service.registrarPosConsulta(c, "Anotação", null, null));
     }
+        @Test
+    public void ct135_naoDevePermitirMesmoPacienteAgendarComDoisMedicosEmHorariosSobrepostos() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        service.adicionarDisponibilidade(2, DayOfWeek.MONDAY, LocalTime.of(8, 15), LocalTime.of(10, 30), 45, segunda, segunda);
+
+        // Paciente 100 agenda das 08:00 às 08:30 com o Médico 1
+        service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+
+        // Tenta agendar das 08:15 às 09:00 com o Médico 2 (conflito de horário para o mesmo paciente)
+        assertThrows(IllegalStateException.class, () -> {
+            service.agendar(2, 100, LocalDateTime.of(segunda, LocalTime.of(8, 15)));
+        }, "Um paciente não pode estar em duas consultas simultâneas com médicos diferentes.");
+    }
+
+    @Test
+    public void ct136_naoDeveAceitarHorarioComSegundosOuNanossegundosDiferentesDeZero() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0, 1)));
+        }, "Horário com 1 segundo deve ser bloqueado por estar fora da grade exata.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 30, 0, 100)));
+        }, "Horário com nanossegundos deve ser bloqueado.");
+    }
+
+    @Test
+    public void ct137_naoDevePermitirAgendarEmDiaDaSemanaQueOMedicoNaoAtende() {
+        LocalDate segunda = proximaSegundaFeira();
+        LocalDate quarta = segunda.plusDays(2);
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, segunda, segunda.plusDays(7));
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(quarta, LocalTime.of(8, 0)));
+        }, "Não deve permitir agendar na quarta-feira quando o médico só atende às segundas.");
+    }
+
+    @Test
+    public void ct138_deveAtualizarPreConsultaEPersistirNoBancoENaoPermitirEmCancelada() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        Consulta c = service.agendarComPreConsulta(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)),
+                "Febre leve", "Ontem", null, null, null);
+
+        service.atualizarPreConsulta(c, "Febre alta e tosse", "Há 2 dias", "Dipirona", "Penicilina", "Urgente");
+
+        Consulta salva = service.consultasDoPaciente(100).get(0);
+        assertEquals("Febre alta e tosse", salva.getSintomas());
+        assertEquals("Penicilina", salva.getAlergias());
+
+        service.cancelar(salva);
+        assertThrows(IllegalStateException.class, () -> {
+            service.atualizarPreConsulta(salva, "Novo sintoma", "Hoje", null, null, null);
+        }, "Não deve permitir editar pré-formulário de consulta já cancelada.");
+    }
+
+    @Test
+    public void ct139_naoDeveAceitarParametrosNulosEmListarAtualizarOuPosConsulta() {
+        LocalDate hoje = LocalDate.now();
+        assertThrows(IllegalArgumentException.class, () -> service.listarHorariosDisponiveis(1, null, hoje));
+        assertThrows(IllegalArgumentException.class, () -> service.listarHorariosDisponiveis(1, hoje, null));
+        assertThrows(IllegalArgumentException.class, () -> service.atualizarPreConsulta(null, "Dor", "Hoje", null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> service.registrarPosConsulta(null, "Anotação", null, null));
+    }
+
+    @Test
+    public void ct140_FALHA_permiteCancelarConsultaQueJaOcorreuNoPassado() throws java.sql.SQLException {
+        ConsultaRepository repo = new ConsultaRepository(database);
+        Consulta passada = repo.create(new Consulta(1, 100, LocalDateTime.now().minusDays(10), 30));
+
+        // FALHA REAL DO CÓDIGO: Permite cancelar retroativamente uma consulta que já aconteceu!
+        assertThrows(IllegalStateException.class, () -> service.cancelar(passada),
+                "FALHA ENCONTRADA: AgendamentoService.cancelar() permitiu cancelar uma consulta passada (há 10 dias).");
+    }
+
+    @Test
+    public void ct141_FALHA_permiteCancelarConsultaQueJaPossuiPosConsultaRegistrada() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        Consulta c = service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        service.registrarPosConsulta(c, "Paciente atendido", "Gripe", "Repouso");
+
+        // FALHA REAL DO CÓDIGO: Mesmo com prontuário médico preenchido, permite cancelar a consulta!
+        assertThrows(IllegalStateException.class, () -> service.cancelar(c),
+                "FALHA ENCONTRADA: Consulta que já recebeu pós-consulta médica não deveria poder ser cancelada.");
+    }
+
+    @Test
+    public void ct142_FALHA_permiteRemoverDisponibilidadeComConsultasAtivasAgendadas() {
+        LocalDate segunda = proximaSegundaFeira();
+        DisponibilidadeMedico turno = service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 30)));
+
+        // FALHA REAL DO CÓDIGO: Permite apagar o turno mesmo havendo paciente agendado nele!
+        assertThrows(IllegalStateException.class, () -> service.removerDisponibilidade(turno),
+                "FALHA ENCONTRADA: Sistema permitiu excluir disponibilidade que possui consulta ativa agendada.");
+    }
+
+    @Test
+    public void ct143_FALHA_permiteAgendarConsultaParaMedicoOuPacienteInexistenteNoBanco() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(9999, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        // FALHA REAL DO CÓDIGO: Gera consultas órfãs vinculadas a IDs que não existem no banco!
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(9999, 8888, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        }, "FALHA ENCONTRADA: Sistema permitiu agendar consulta para médico (9999) e paciente (8888) inexistentes.");
+    }
+
+
+public class AgendamentoServiceAuditoriaTest {
+
+    private Database database;
+    private AgendamentoService service;
+    private PacienteRepository pacienteRepo;
+    private MedicoRepository medicoRepo;
+    private ConsultaRepository consultaRepo;
+
+    @BeforeEach
+    public void setUp() {
+        database = new Database(":memory:");
+        service = new AgendamentoService(database);
+        pacienteRepo = new PacienteRepository(database);
+        medicoRepo = new MedicoRepository(database);
+        consultaRepo = new ConsultaRepository(database);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
+    }
+
+    private LocalDate proximaSegundaFeira() {
+        return LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+    }
+
+    @Test
+    public void ct339_naoDevePermitirMesmoPacienteAgendarComDoisMedicosEmHorariosSobrepostos() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+        service.adicionarDisponibilidade(2, DayOfWeek.MONDAY, LocalTime.of(8, 15), LocalTime.of(10, 30), 45, segunda, segunda);
+
+        service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+
+        assertThrows(IllegalStateException.class, () -> {
+            service.agendar(2, 100, LocalDateTime.of(segunda, LocalTime.of(8, 15)));
+        }, "Um paciente não pode estar em duas consultas simultâneas com médicos diferentes.");
+    }
+
+    @Test
+    public void ct340_naoDeveAceitarHorarioComSegundosOuNanossegundosDiferentesDeZero() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0, 1)));
+        }, "Horário com 1 segundo deve ser bloqueado por estar fora da grade exata.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 30, 0, 500)));
+        }, "Horário com nanossegundos deve ser bloqueado.");
+    }
+
+    @Test
+    public void ct341_FALHA_BACKEND_permiteCancelarConsultaQueJaOcorreuNoPassado() throws SQLException {
+        Consulta passada = consultaRepo.create(new Consulta(1, 100, LocalDateTime.now().minusDays(10), 30));
+
+        // BUG PARA O BACKEND: AgendamentoService.cancelar() não valida if (!consulta.getDataHora().isAfter(LocalDateTime.now()))!
+        assertThrows(IllegalStateException.class, () -> {
+            service.cancelar(passada);
+        }, "BUG BACKEND: Sistema permitiu cancelar retroativamente uma consulta que ocorreu há 10 dias.");
+    }
+
+    @Test
+    public void ct342_FALHA_BACKEND_permiteCancelarConsultaQueJaTevePosConsultaRegistrada() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        Consulta c = service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        service.registrarPosConsulta(c, "Atendimento realizado", "Virose", "Repouso");
+
+        // BUG PARA O BACKEND: Mesmo após o médico registrar diagnóstico e prescrição, permite cancelar a consulta!
+        assertThrows(IllegalStateException.class, () -> {
+            service.cancelar(c);
+        }, "BUG BACKEND: Consulta com prontuário/pós-consulta já registrado não poderia ser cancelada.");
+    }
+
+    @Test
+    public void ct343_FALHA_BACKEND_permiteRemoverDisponibilidadeComConsultasAtivasAgendadas() {
+        LocalDate segunda = proximaSegundaFeira();
+        DisponibilidadeMedico turno = service.adicionarDisponibilidade(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 30)));
+
+        // BUG PARA O BACKEND: Apaga o turno mesmo havendo pacientes agendados nele!
+        assertThrows(IllegalStateException.class, () -> {
+            service.removerDisponibilidade(turno);
+        }, "BUG BACKEND: Sistema permitiu excluir disponibilidade que possui consulta ativa agendada.");
+    }
+
+    @Test
+    public void ct344_FALHA_BACKEND_permiteAgendarConsultaParaMedicoOuPacienteInexistenteNoBanco() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(9999, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        // BUG PARA O BACKEND: Gera consultas órfãs vinculadas a IDs que não existem no banco!
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(9999, 8888, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        }, "BUG BACKEND: Sistema permitiu agendar consulta para médico (9999) e paciente (8888) inexistentes.");
+    }
+
+    @Test
+    public void ct345_FALHA_BACKEND_permiteCadastrarDisponibilidadeComPeriodoDeValidadeNoPassado() {
+        LocalDate inicio1999 = LocalDate.of(1999, 1, 4);
+        LocalDate fim1999 = LocalDate.of(1999, 1, 25);
+
+        // BUG PARA O BACKEND: Permite salvar agenda cuja validade inteira já expirou há décadas!
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, inicio1999, fim1999);
+        }, "BUG BACKEND: Não deveria permitir cadastrar disponibilidade com validade inteira no passado (1999).");
+    }
+
+    @Test
+    public void ct346_FALHA_BACKEND_permiteMarcarConsultaComAntecedenciaDe100AnosNoFuturo() {
+        LocalDate ano2126 = LocalDate.of(2126, 12, 7).with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, ano2126, ano2126);
+
+        // BUG PARA O BACKEND: Sistema aceita agendamento com 100 anos de antecedência sem limite máximo!
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(1, 100, LocalDateTime.of(ano2126, LocalTime.of(8, 0)));
+        }, "BUG BACKEND: Sistema deveria limitar antecedência máxima para agendamento de consultas.");
+    }
+
+    @Test
+    public void ct347_FALHA_BACKEND_permiteRegistrarPosConsultaAntesDaHoraAgendada() {
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        Consulta futura = service.agendar(1, 100, LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+
+        // BUG PARA O BACKEND: Permite preencher prontuário de uma consulta que ainda nem aconteceu!
+        assertThrows(IllegalStateException.class, () -> {
+            service.registrarPosConsulta(futura, "Atendimento futuro", "Diagnóstico", "Prescrição");
+        }, "BUG BACKEND: Não deveria permitir registrar pós-consulta antes da data/hora agendada.");
+    }
+
+    @Test
+    public void ct348_FALHA_BACKEND_medicoConsegueAgendarConsultaParaSiMesmoComoPaciente() {
+        Paciente p = new Paciente();
+        p.setnome("Dr. João Silva");
+        p.setCPF("52998224725");
+        pacienteRepo.create(p);
+
+        Medico m = new Medico();
+        Calendar nasc = Calendar.getInstance();
+        nasc.set(1985, Calendar.JANUARY, 10);
+        m.setnome("Dr. João Silva");
+        m.setCPF("52998224725");
+        m.setBirthday(nasc.getTime());
+        m.setCRM("12345");
+        m.setufcrm("GO");
+        m.setEspecialidade("Clínica Geral");
+        medicoRepo.create(m);
+
+        LocalDate segunda = proximaSegundaFeira();
+        service.adicionarDisponibilidade(m.getId(), DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, segunda, segunda);
+
+        // BUG PARA O BACKEND: Médico consegue agendar consulta para si mesmo (mesmo CPF)!
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.agendar(m.getId(), p.getId(), LocalDateTime.of(segunda, LocalTime.of(8, 0)));
+        }, "BUG BACKEND: Um médico não deveria poder agendar consulta para si mesmo como paciente.");
+    }
+}
+
 }

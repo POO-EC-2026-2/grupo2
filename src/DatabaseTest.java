@@ -1,3 +1,5 @@
+package src;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,4 +105,100 @@ public class DatabaseTest {
             database.close();
         }, "Chamar close() duas vezes no banco não deve quebrar a aplicação.");
     }
+        @Test
+    public void ct207_naoDeveAbrirConexaoComNomeDeBancoNuloVazioOuApenasEspacos() {
+        Database dbNulo = new Database(null);
+        Database dbVazio = new Database("");
+        Database dbEspacos = new Database("   ");
+
+        assertThrows(java.sql.SQLException.class, dbNulo::getConnection,
+                "Nome de banco nulo deve lançar SQLException.");
+        assertThrows(java.sql.SQLException.class, dbVazio::getConnection,
+                "Nome de banco vazio deve lançar SQLException.");
+        assertThrows(java.sql.SQLException.class, dbEspacos::getConnection,
+                "Nome de banco apenas com espaços deve lançar SQLException.");
+    }
+
+    @Test
+    public void ct208_deveReutilizarAMesmaInstanciaDeConexaoEmChamadasConsecutivas() throws java.sql.SQLException {
+        Database db = new Database(":memory:");
+        try {
+            com.j256.ormlite.jdbc.JdbcConnectionSource conn1 = db.getConnection();
+            com.j256.ormlite.jdbc.JdbcConnectionSource conn2 = db.getConnection();
+
+            assertNotNull(conn1);
+            assertSame(conn1, conn2,
+                    "getConnection() deve retornar a mesma conexão ativa (Singleton por instância) sem abrir múltiplas conexões.");
+        } finally {
+            db.close();
+        }
+    }
+
+    @Test
+    public void ct209_devePermitirChamarCloseMultiplasVezesSemErroEPermitirReabrirDepois() throws java.sql.SQLException {
+        Database db = new Database(":memory:");
+        com.j256.ormlite.jdbc.JdbcConnectionSource connInicial = db.getConnection();
+        assertNotNull(connInicial);
+
+        assertDoesNotThrow(() -> {
+            db.close();
+            db.close();
+        }, "Chamar close() duas vezes seguidas não pode lançar exceção.");
+
+        com.j256.ormlite.jdbc.JdbcConnectionSource connReaberta = db.getConnection();
+        assertNotNull(connReaberta, "Após close(), chamar getConnection() novamente deve abrir uma nova conexão.");
+        assertNotSame(connInicial, connReaberta);
+        db.close();
+    }
+
+    @Test
+    public void ct210_FALHA_sqliteNaoAtivaForeignKeysPorPadraoPermitindoRegistrosOrfaos() throws java.sql.SQLException {
+        Database db = new Database(":memory:");
+        try {
+            com.j256.ormlite.dao.Dao<Consulta, Integer> dao =
+                    com.j256.ormlite.dao.DaoManager.createDao(db.getConnection(), Consulta.class);
+            com.j256.ormlite.table.TableUtils.createTableIfNotExists(db.getConnection(), Consulta.class);
+
+            String[] resultadoPragma = dao.queryRaw("PRAGMA foreign_keys").getFirstResult();
+            // FALHA REAL DO CÓDIGO: SQLite vem com foreign_keys = 0 por padrão e Database.getConnection() não ativa PRAGMA foreign_keys = ON!
+            assertEquals("1", resultadoPragma[0],
+                    "FALHA ENCONTRADA: Database não habilita 'PRAGMA foreign_keys = ON', permitindo inconsistência referencial.");
+        } finally {
+            db.close();
+        }
+    }
+    @Test
+    public void ct228_BUG_BACKEND_sqliteNaoAtivaForeignKeysPermitindoConsultasOrfas() throws java.sql.SQLException {
+        Database db = new Database(":memory:");
+        try {
+            com.j256.ormlite.dao.Dao<Consulta, Integer> dao =
+                    com.j256.ormlite.dao.DaoManager.createDao(db.getConnection(), Consulta.class);
+            com.j256.ormlite.table.TableUtils.createTableIfNotExists(db.getConnection(), Consulta.class);
+
+            String[] pragma = dao.queryRaw("PRAGMA foreign_keys").getFirstResult();
+            // BUG PARA O BACKEND: SQLite inicia com foreign_keys = 0, permitindo salvar consultas com medicoId/pacienteId inexistentes!
+            assertEquals("1", pragma[0],
+                    "BUG BACKEND: Database.getConnection() não executa 'PRAGMA foreign_keys = ON', permitindo dados órfãos.");
+        } finally {
+            db.close();
+        }
+    }
+
+    @Test
+    public void ct229_BUG_BACKEND_databaseAceitaCaminhoComCaracteresInvalidosOuPathTraversal() {
+        Database dbInvalido = new Database("../../../sistema_critico/../../hack.db");
+
+        // BUG PARA O BACKEND: Database aceita qualquer string sem sanitizar caminho de arquivo (Path Traversal)!
+        assertThrows(java.sql.SQLException.class, dbInvalido::getConnection,
+                "BUG BACKEND: Database deveria bloquear caminhos com '..' (Path Traversal) no nome do banco.");
+        dbInvalido.close();
+    }
+
+    @Test
+    public void ct230_naoDeveAbrirConexaoComNomeNuloVazioOuApenasEspacos() {
+        assertThrows(java.sql.SQLException.class, () -> new Database(null).getConnection());
+        assertThrows(java.sql.SQLException.class, () -> new Database("").getConnection());
+        assertThrows(java.sql.SQLException.class, () -> new Database("   ").getConnection());
+    }
+
 }

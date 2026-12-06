@@ -1,3 +1,5 @@
+package src;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,4 +97,80 @@ public class ConsultaRepositoryTest {
             repo.loadAtivasDoMedico(1, hoje, ontem);
         }, "Data final menor que data inicial deve ser rejeitada no repositório.");
     }
+        @Test
+    public void ct144_deveRetornarConsultasOrdenadasCronologicamenteMesmoInseridasForaDeOrdem() throws SQLException {
+        LocalDateTime dia3 = LocalDateTime.of(2027, 1, 20, 14, 0);
+        LocalDateTime dia1 = LocalDateTime.of(2027, 1, 10, 9, 0);
+        LocalDateTime dia2 = LocalDateTime.of(2027, 1, 15, 11, 30);
+
+        repo.create(new Consulta(1, 50, dia3, 30));
+        repo.create(new Consulta(1, 50, dia1, 30));
+        repo.create(new Consulta(1, 50, dia2, 30));
+
+        List<Consulta> doPaciente = repo.loadDoPaciente(50);
+        assertEquals(3, doPaciente.size());
+        assertEquals(dia1, doPaciente.get(0).getDataHora(), "Primeira consulta retornada deve ser a mais antiga.");
+        assertEquals(dia2, doPaciente.get(1).getDataHora());
+        assertEquals(dia3, doPaciente.get(2).getDataHora(), "Última consulta retornada deve ser a mais recente.");
+
+        List<Consulta> doMedico = repo.loadDoMedico(1);
+        assertEquals(dia1, doMedico.get(0).getDataHora(), "Consultas do médico também devem vir ordenadas.");
+    }
+
+    @Test
+    public void ct145_deveRespeitarLimitesInclusivosDeDataEmLoadAtivasDoMedico() throws SQLException {
+        LocalDate inicio = LocalDate.of(2027, 2, 10);
+        LocalDate fim = LocalDate.of(2027, 2, 12);
+
+        Consulta noInicioExato = repo.create(new Consulta(1, 10, inicio.atTime(0, 0), 30));
+        Consulta noFimExato = repo.create(new Consulta(1, 11, fim.atTime(23, 30), 30));
+        // 00:00 do dia seguinte NÃO deve ser incluído
+        repo.create(new Consulta(1, 12, fim.plusDays(1).atTime(0, 0), 30));
+
+        List<Consulta> ativas = repo.loadAtivasDoMedico(1, inicio, fim);
+        assertEquals(2, ativas.size(), "Deve incluir limites exatos de [de, ate] e excluir 00:00 do dia seguinte.");
+        assertEquals(noInicioExato.getId(), ativas.get(0).getId());
+        assertEquals(noFimExato.getId(), ativas.get(1).getId());
+    }
+
+    @Test
+    public void ct146_devePersistirERecuperarTodosOsOitoCamposDePreEPosConsultaNoSqlite() throws SQLException {
+        Consulta c = new Consulta(1, 50, LocalDateTime.of(2027, 2, 15, 10, 0), 30);
+        c.registrarPreConsulta("Enxaqueca", "Há 5 dias", "Sumatriptana", "Sulfa", "Sensibilidade à luz");
+        c.registrarPosConsulta("Exame neurológico normal", "Enxaqueca sem aura", "Manter medicação e repouso");
+
+        Consulta salva = repo.create(c);
+        Consulta carregada = repo.loadFromId(salva.getId());
+
+        assertNotNull(carregada);
+        assertTrue(carregada.temPreConsulta());
+        assertTrue(carregada.temPosConsulta());
+        assertEquals("Enxaqueca", carregada.getSintomas());
+        assertEquals("Há 5 dias", carregada.getInicioSintomas());
+        assertEquals("Sumatriptana", carregada.getMedicamentosEmUso());
+        assertEquals("Sulfa", carregada.getAlergias());
+        assertEquals("Sensibilidade à luz", carregada.getObservacoesPaciente());
+        assertEquals("Exame neurológico normal", carregada.getAnotacoesMedico());
+        assertEquals("Enxaqueca sem aura", carregada.getDiagnostico());
+        assertEquals("Manter medicação e repouso", carregada.getPrescricao());
+    }
+
+    @Test
+    public void ct147_naoDeveAceitarDataInicialOuFinalNulaEmLoadAtivasDoMedico() {
+        LocalDate hoje = LocalDate.now();
+        assertThrows(IllegalArgumentException.class, () -> repo.loadAtivasDoMedico(1, null, hoje),
+                "Data inicial nula deve ser bloqueada.");
+        assertThrows(IllegalArgumentException.class, () -> repo.loadAtivasDoMedico(1, hoje, null),
+                "Data final nula deve ser bloqueada.");
+    }
+
+    @Test
+    public void ct148_FALHA_updateSilenciaQuandoConsultaNaoExisteNoBanco() {
+        Consulta naoPersistida = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
+
+        // FALHA REAL DO CÓDIGO: update() de objeto com id=0 retorna 0 linhas afetadas sem lançar exceção!
+        assertThrows(IllegalArgumentException.class, () -> repo.update(naoPersistida),
+                "FALHA ENCONTRADA: ConsultaRepository.update() silenciou a atualização de consulta inexistente (id=0).");
+    }
+
 }

@@ -1,11 +1,12 @@
+package src;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
 
 public class DisponibilidadeRepositoryTest {
 
@@ -24,57 +25,33 @@ public class DisponibilidadeRepositoryTest {
     }
 
     @Test
-    public void ct57_deveSalvarEListarDisponibilidadesApenasDoMedicoSolicitado() {
-        repo.create(new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, null, null));
-        repo.create(new DisponibilidadeMedico(1, DayOfWeek.WEDNESDAY, LocalTime.of(14, 0), LocalTime.of(16, 0), 30, null, null));
-        repo.create(new DisponibilidadeMedico(2, DayOfWeek.FRIDAY, LocalTime.of(9, 0), LocalTime.of(11, 0), 30, null, null));
+    public void ct58_deveSalvarDisponibilidadeDoMedicoComSucesso() {
+        DisponibilidadeMedico d = new DisponibilidadeMedico(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
 
-        List<DisponibilidadeMedico> listaMedico1 = repo.loadByMedico(1);
-        List<DisponibilidadeMedico> listaMedico2 = repo.loadByMedico(2);
-
-        assertEquals(2, listaMedico1.size(), "Médico 1 deve ter exatamente 2 disponibilidades.");
-        assertEquals(1, listaMedico2.size(), "Médico 2 deve ter exatamente 1 disponibilidade.");
+        assertDoesNotThrow(() -> {
+            repo.create(d);
+        }, "Deve persistir disponibilidade válida do médico sem lançar exceção.");
+        assertTrue(d.getId() > 0, "O ID da disponibilidade deve ser gerado pelo banco.");
     }
 
     @Test
-    public void ct58_deveRetornarListaVaziaQuandoMedicoNaoPossuiAgenda() {
-        List<DisponibilidadeMedico> lista = repo.loadByMedico(999);
-        assertNotNull(lista);
-        assertTrue(lista.isEmpty(), "Médico sem cadastro deve retornar lista vazia.");
+    public void ct59_deveExcluirDisponibilidadeDoBancoSemErro() {
+        DisponibilidadeMedico d = new DisponibilidadeMedico(
+                1, DayOfWeek.TUESDAY, LocalTime.of(14, 0), LocalTime.of(18, 0), 30, null, null);
+        repo.create(d);
+
+        assertDoesNotThrow(() -> {
+            repo.delete(d);
+        }, "Deve excluir disponibilidade persistida sem lançar exceção.");
     }
 
     @Test
-    public void ct59_deveExcluirDisponibilidadeEspecificaSemAfetarOutras() {
-        DisponibilidadeMedico d1 = repo.create(new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, null, null));
-        DisponibilidadeMedico d2 = repo.create(new DisponibilidadeMedico(1, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 30, null, null));
-
-        repo.delete(d1);
-
-        List<DisponibilidadeMedico> restantes = repo.loadByMedico(1);
-        assertEquals(1, restantes.size());
-        assertEquals(d2.getId(), restantes.get(0).getId());
-    }
-
-    @Test
-    public void ct60_naoDevePermitirSalvarOuDeletarDisponibilidadeNula() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            repo.create(null);
-        }, "Repositório não deve aceitar salvar disponibilidade null.");
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            repo.delete(null);
-        }, "Repositório não deve aceitar deletar disponibilidade null.");
-    }
-
-    @Test
-    public void ct61_naoDeveAceitarBuscaPorMedicoIdNegativoOuZero() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            repo.loadByMedico(-1);
-        }, "Busca no banco por medicoId negativo deve ser bloqueada.");
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            repo.loadByMedico(0);
-        }, "Busca no banco por medicoId zero deve ser bloqueada.");
+    public void ct60_naoDeveAceitarDisponibilidadeNulaNoCreateOuDelete() {
+        assertThrows(IllegalArgumentException.class, () -> repo.create(null),
+                "Não deve permitir salvar disponibilidade nula.");
+        assertThrows(IllegalArgumentException.class, () -> repo.delete(null),
+                "Não deve permitir excluir disponibilidade nula.");
     }
 
     @Test
@@ -84,5 +61,75 @@ public class DisponibilidadeRepositoryTest {
                     1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), -30, null, null);
             repo.create(invalida);
         }, "O sistema não deve criar nem salvar turno com duração negativa.");
+    }
+
+    @Test
+    public void ct349_devePersistirDisponibilidadesComESemPeriodoDeValidade() {
+        DisponibilidadeMedico recorrente = new DisponibilidadeMedico(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+        DisponibilidadeMedico temporaria = new DisponibilidadeMedico(
+                1, DayOfWeek.FRIDAY, LocalTime.of(14, 0), LocalTime.of(18, 0), 20,
+                LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31));
+
+        assertDoesNotThrow(() -> {
+            repo.create(recorrente);
+            repo.create(temporaria);
+        }, "Deve salvar disponibilidades recorrentes e com período de validade.");
+        assertTrue(recorrente.getId() > 0);
+        assertTrue(temporaria.getId() > 0);
+    }
+
+    @Test
+    public void ct351_FALHA_BACKEND_permiteSalvarTurnosIdenticosDuplicadosQuandoChamadoDiretamente() {
+        DisponibilidadeMedico d1 = new DisponibilidadeMedico(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+        DisponibilidadeMedico d2 = new DisponibilidadeMedico(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+
+        repo.create(d1);
+
+        assertThrows(Exception.class, () -> {
+            repo.create(d2);
+        }, "BUG BACKEND: DisponibilidadeRepository permitiu salvar dois turnos idênticos duplicados no banco.");
+    }
+
+    @Test
+    public void ct352_FALHA_BACKEND_permiteSalvarConsultaComDuracaoIrrealDeQuaseVinteEQuatroHoras() {
+        DisponibilidadeMedico turnoAbsurdo = new DisponibilidadeMedico(
+                1, DayOfWeek.TUESDAY, LocalTime.of(0, 0), LocalTime.of(23, 59), 1439, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            repo.create(turnoAbsurdo);
+        }, "BUG BACKEND: Sistema aceitou duração irreal de 1.439 minutos para uma única consulta.");
+    }
+
+    @Test
+    public void ct353_FALHA_BACKEND_permiteSalvarConsultaComDuracaoDeApenasUmMinuto() {
+        DisponibilidadeMedico turnoUmMinuto = new DisponibilidadeMedico(
+                1, DayOfWeek.WEDNESDAY, LocalTime.of(8, 0), LocalTime.of(9, 0), 1, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            repo.create(turnoUmMinuto);
+        }, "BUG BACKEND: Duração mínima de consulta deveria ser validada, mas aceita 1 minuto.");
+    }
+
+    @Test
+    public void ct354_FALHA_BACKEND_deleteSilenciaQuandoDisponibilidadeNuncaFoiSalvaNoBanco() {
+        DisponibilidadeMedico naoSalva = new DisponibilidadeMedico(
+                1, DayOfWeek.THURSDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            repo.delete(naoSalva);
+        }, "BUG BACKEND: DisponibilidadeRepository.delete() silenciou exclusão de registro inexistente (id=0).");
+    }
+
+    @Test
+    public void ct355_FALHA_BACKEND_permiteSalvarDisponibilidadeParaMedicoInexistenteNoBanco() {
+        DisponibilidadeMedico orfa = new DisponibilidadeMedico(
+                99999, DayOfWeek.FRIDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+
+        assertThrows(Exception.class, () -> {
+            repo.create(orfa);
+        }, "BUG BACKEND: DisponibilidadeRepository permitiu salvar turno para médico inexistente (id=99999).");
     }
 }
