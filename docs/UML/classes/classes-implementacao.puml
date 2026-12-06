@@ -1,0 +1,186 @@
+@startuml
+title Diagrama de Classes de Implementacao - Codigo Atual (src / Model)
+top to bottom direction
+skinparam classAttributeIconSize 0
+
+package "Model.Entities" {
+  abstract class Usuario {
+    # idade: int
+    # nome: String
+    # CPF: String
+    # birthday: Date
+    # endereco: String
+    # sexo: String
+    # senha: String
+  }
+
+  class Paciente {
+    + printBirthday(): String
+    + getidade(): int
+    + setId(id: int): void
+    + getnome(): String
+    + setnome(nome: String): void
+    + getCPF(): String
+    + setCPF(CPF: String): void
+    + getBirthday(): Date
+    + setBirthday(birthday: Date): void
+    + getendereco(): String
+    + setendereco(endereco: String): void
+    + getsexo(): String
+    + setsexo(sexo: String): void
+  }
+
+  class Medico {
+    - crm: String
+    - ufcrm: String
+    + printBirthday(): String
+    + getCRM(): String
+    + setCRM(crm: String): void
+    + getufcrm(): String
+    + setufcrm(ufcrm: String): void
+    + getidade(): int
+    + setId(id: int): void
+    + getnome(): String
+    + setnome(nome: String): void
+    + getCPF(): String
+    + setCPF(CPF: String): void
+    + getBirthday(): Date
+    + setBirthday(birthday: Date): void
+    + getendereco(): String
+    + setendereco(endereco: String): void
+    + getsexo(): String
+    + setsexo(sexo: String): void
+  }
+
+  class DisponibilidadeMedico {
+    - id: int
+    - medicoId: int
+    - diaSemana: int
+    - horaInicio: String
+    - horaFim: String
+    - duracaoMinutos: int
+    - validoDe: String
+    - validoAte: String
+    + DisponibilidadeMedico()
+    + DisponibilidadeMedico(medicoId: int, dia: DayOfWeek, inicio: LocalTime, fim: LocalTime, duracaoMinutos: int, validoDe: LocalDate, validoAte: LocalDate)
+    + valeNaData(data: LocalDate): boolean
+    + getId(): int
+    + getMedicoId(): int
+    + getDiaSemana(): DayOfWeek
+    + getHoraInicio(): LocalTime
+    + getHoraFim(): LocalTime
+    + getDuracaoMinutos(): int
+    + getValidoDe(): LocalDate
+    + getValidoAte(): LocalDate
+    + toString(): String
+  }
+
+  class Consulta {
+    + {static} AGENDADA: String
+    + {static} CANCELADA: String
+    - id: int
+    - medicoId: int
+    - pacienteId: int
+    - dataHora: String
+    - duracaoMinutos: int
+    - status: String
+    + Consulta()
+    + Consulta(medicoId: int, pacienteId: int, dataHora: LocalDateTime, duracaoMinutos: int)
+    + getId(): int
+    + getMedicoId(): int
+    + getPacienteId(): int
+    + getDataHora(): LocalDateTime
+    + getFim(): LocalDateTime
+    + getDuracaoMinutos(): int
+    + getStatus(): String
+    + isAtiva(): boolean
+    + cancelar(): void
+    + toString(): String
+  }
+}
+
+package "Model.Persistence" {
+  class Database {
+    - databaseName: String
+    - connection: JdbcConnectionSource
+    + Database(databaseName: String)
+    + getConnection(): JdbcConnectionSource
+    + close(): void
+  }
+}
+
+package "Model.Repositories" {
+  class PacienteRepository {
+    - {static} database: Database
+    - {static} dao: Dao<Paciente, Integer>
+    - loadedPacientes: List<Paciente>
+    - loadedPaciente: Paciente
+    + PacienteRepository(database: Database)
+    + {static} setDatabase(database: Database): void
+    + create(Paciente: Paciente): Paciente
+    + update(paciente: Paciente): void
+    + delete(paciente: Paciente): void
+    + loadFromId(id: int): Paciente
+    + loadAll(): List<Paciente>
+  }
+
+  class DisponibilidadeRepository {
+    - dao: Dao<DisponibilidadeMedico, Integer>
+    + DisponibilidadeRepository(database: Database)
+    + create(d: DisponibilidadeMedico): DisponibilidadeMedico
+    + delete(d: DisponibilidadeMedico): void
+    + loadByMedico(medicoId: int): List<DisponibilidadeMedico>
+  }
+
+  class ConsultaRepository {
+    - dao: Dao<Consulta, Integer>
+    + ConsultaRepository(database: Database)
+    + create(c: Consulta): Consulta
+    + update(c: Consulta): void
+    + loadFromId(id: int): Consulta
+    + loadAtivasDoMedico(medicoId: int, de: LocalDate, ate: LocalDate): List<Consulta>
+    + loadDoPaciente(pacienteId: int): List<Consulta>
+    + loadDoMedico(medicoId: int): List<Consulta>
+  }
+}
+
+package "Service" {
+  class AgendamentoService {
+    - disponibilidades: DisponibilidadeRepository
+    - consultas: ConsultaRepository
+    + AgendamentoService(database: Database)
+    + adicionarDisponibilidade(medicoId: int, dia: DayOfWeek, inicio: LocalTime, fim: LocalTime, duracaoMinutos: int, validoDe: LocalDate, validoAte: LocalDate): DisponibilidadeMedico
+    + listarDisponibilidades(medicoId: int): List<DisponibilidadeMedico>
+    + removerDisponibilidade(d: DisponibilidadeMedico): void
+    + listarHorariosDisponiveis(medicoId: int, de: LocalDate, ate: LocalDate): Map<LocalDate, List<LocalTime>>
+    + agendar(medicoId: int, pacienteId: int, dataHora: LocalDateTime): Consulta
+    + cancelar(consulta: Consulta): void
+    + consultasDoPaciente(pacienteId: int): List<Consulta>
+    + consultasDoMedico(medicoId: int): List<Consulta>
+    - encontrarBloco(medicoId: int, dataHora: LocalDateTime): DisponibilidadeMedico
+    - {static} conflita(ocupadas: List<Consulta>, inicio: LocalDateTime, fim: LocalDateTime): boolean
+    - {static} sobrepoeHorario(d: DisponibilidadeMedico, inicio: LocalTime, fim: LocalTime): boolean
+    - {static} sobrepoePeriodo(d: DisponibilidadeMedico, de: LocalDate, ate: LocalDate): boolean
+  }
+}
+
+Usuario <|-- Paciente
+Usuario <|-- Medico
+
+Medico "1" ..> "0..*" DisponibilidadeMedico : medicoId
+Medico "1" ..> "0..*" Consulta : medicoId
+Paciente "1" ..> "0..*" Consulta : pacienteId
+
+AgendamentoService *-- "1" DisponibilidadeRepository
+AgendamentoService *-- "1" ConsultaRepository
+AgendamentoService ..> Database
+AgendamentoService ..> DisponibilidadeMedico
+AgendamentoService ..> Consulta
+
+PacienteRepository --> Database
+PacienteRepository ..> Paciente
+DisponibilidadeRepository --> Database
+DisponibilidadeRepository ..> DisponibilidadeMedico
+ConsultaRepository --> Database
+ConsultaRepository ..> Consulta
+@enduml

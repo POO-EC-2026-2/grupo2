@@ -1,0 +1,66 @@
+@startuml
+title Diagrama de Classes de Analise - Sistema Prosaude
+left to right direction
+
+abstract class Usuario {
+  # nome
+  # cpf
+  # dataNascimento
+  # endereco
+  # sexo
+  # senha
+}
+
+class Paciente {
+}
+
+class Medico {
+  - crm
+  - ufcrm
+  - especialidade
+}
+
+class Diretoria {
+  - cargo
+}
+
+class DisponibilidadeMedico {
+  - diaSemana
+  - horaInicio
+  - horaFim
+  - duracaoMinutos
+  - validoDe
+  - validoAte
+}
+
+class Consulta {
+  - dataHora
+  - duracaoMinutos
+  - status
+}
+
+class PreAtendimento <<Planejado>> {
+  - motivo
+  - sintomas
+  - medicamentosEmUso
+}
+
+class AnotacaoConsulta <<Planejado>> {
+  - observacoesClinicas
+  - dataRegistro
+}
+
+Usuario <|-- Paciente
+Usuario <|-- Medico
+Usuario <|-- Diretoria
+
+Medico "1" -- "0..*" DisponibilidadeMedico : disponibiliza >
+Medico "1" -- "0..*" Consulta : atende >
+Paciente "1" -- "0..*" Consulta : realiza >
+
+Consulta "1" *-- "0..1" PreAtendimento : contem >
+Consulta "1" *-- "0..1" AnotacaoConsulta : registra >
+
+Diretoria "1" ..> "0..*" Medico : cadastra >
+Diretoria "1" ..> "0..*" Paciente : consulta/cadastra >
+@enduml

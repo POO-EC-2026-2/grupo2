@@ -1,0 +1,37 @@
+@startuml
+title Sequencia - Autenticacao e Dados Cadastrais do Paciente
+
+actor "Usuario (Paciente / Medico / Diretoria)" as Ator
+participant Interface
+participant Sistema
+participant PacienteRepository
+participant Database
+
+group UC01 - Autenticar no Sistema (Planejado / Telas FXML)
+  Ator -> Interface : seleciona perfil e informa CPF/login e senha
+  Interface -> Sistema : autenticar(perfil, login, senha)
+  Sistema -> Database : buscar usuario e validar senha
+  alt Credenciais validas
+    Database --> Sistema : usuario encontrado
+    Sistema --> Interface : acesso liberado ao painel do perfil
+    Interface --> Ator : exibe tela inicial do perfil
+  else Credenciais invalidas
+    Database --> Sistema : invalido
+    Sistema --> Interface : erro de autenticacao
+    Interface --> Ator : informa falha no login
+  end
+end
+
+group UC02 - Gerenciar Dados Cadastrais do Paciente (PacienteRepository)
+  Ator -> Interface : acessa dados cadastrais
+  Interface -> PacienteRepository : loadFromId(pacienteId)
+  PacienteRepository -> Database : queryForId(pacienteId)
+  Database --> PacienteRepository : Paciente
+  PacienteRepository --> Ator : exibe nome, CPF, data nascimento, sexo e endereco
+  Ator -> Interface : edita campos e clica em Salvar
+  Interface -> PacienteRepository : update(paciente)
+  PacienteRepository -> Database : UPDATE Paciente
+  Database --> PacienteRepository : ok
+  PacienteRepository --> Ator : cadastro atualizado
+end
+@enduml
