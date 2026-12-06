@@ -1,8 +1,6 @@
 import java.time.LocalDateTime;
 import javafx.fxml.FXML;
 
-/** Consultas futuras e ativas (view/PACIENTE/verconsultasagendadas PACIENTE.fxml).
- *  Clique duplo abre os detalhes, onde dá para cancelar. */
 public class ConsultasAgendadasController extends ConsultasPacienteController
 {
     @Override
