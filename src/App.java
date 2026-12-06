@@ -10,34 +10,22 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
-/**
- * Ponto de entrada da aplicação JavaFX.
- *
- * Guarda o que é compartilhado entre as telas: a conexão com o banco, os
- * repositórios/serviço (Model) e o "estado da sessão" (quem está logado,
- * médico/consulta escolhidos). Os controllers acessam tudo por aqui.
- *
- * No BlueJ: clique com o botão direito em App e escolha "Run JavaFX Application".
- */
 public class App extends Application
 {
     public static final String UNIDADE = "Hospital Grupo 2";
     public static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    /** CPF e senha da diretoria criada automaticamente quando o banco está vazio. */
     public static final String CPF_DIRETORIA_PADRAO = "11144477735";
     public static final String SENHA_DIRETORIA_PADRAO = "admin";
 
     private static Stage palco;
     private static Database database;
 
-    // ------------------------------------------------------------- Model
     public static PacienteRepository pacientes;
     public static MedicoRepository medicos;
     public static DiretorRepository diretores;
     public static AgendamentoService agendamento;
 
-    // ------------------------------------------------------------- sessão
     public static Paciente pacienteLogado;
     public static Medico medicoLogado;
     public static Diretor diretorLogado;
@@ -65,7 +53,6 @@ public class App extends Application
         if (database != null) database.close();
     }
 
-    /** Sem nenhum usuário da diretoria não haveria como cadastrar ninguém. */
     private static void criarDiretoriaPadrao() {
         if (diretores.count() > 0) return;
         Diretor d = new Diretor();
@@ -89,7 +76,6 @@ public class App extends Application
         }
     }
 
-    /** Sai da conta e volta para a tela inicial. */
     public static void sair() {
         pacienteLogado = null;
         medicoLogado = null;
@@ -99,13 +85,10 @@ public class App extends Application
         trocarTela("paginainicial.fxml");
     }
 
-    // ------------------------------------------------------------- utilitários
-
     public static String formatar(LocalDateTime dataHora) {
         return dataHora == null ? "" : dataHora.format(FORMATO_DATA_HORA);
     }
 
-    /** Médico pelo id (null se não existir). */
     public static Medico medico(int id) {
         return id > 0 ? medicos.loadFromId(id) : null;
     }
