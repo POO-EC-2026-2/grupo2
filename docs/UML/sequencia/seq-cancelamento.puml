@@ -1,0 +1,18 @@
+@startuml
+title Sequencia - Cancelar Consulta
+
+actor "Paciente / Medico" as Ator
+participant AgendamentoService
+participant Consulta
+participant ConsultaRepository
+participant Database
+
+Ator -> AgendamentoService : cancelar(consulta)
+AgendamentoService -> Consulta : cancelar()
+Consulta --> AgendamentoService : status = "CANCELADA"
+AgendamentoService -> ConsultaRepository : update(consulta)
+ConsultaRepository -> Database : UPDATE Consulta SET status = "CANCELADA"
+Database --> ConsultaRepository : ok
+ConsultaRepository --> AgendamentoService : atualizado
+AgendamentoService --> Ator : cancelamento confirmado (horario liberado)
+@enduml
