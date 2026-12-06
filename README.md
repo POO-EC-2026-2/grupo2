@@ -82,7 +82,7 @@ Desenvolver um sistema de agendamento de consultas para um hospital, com cadastr
 
 ### 2.3 Requisitos funcionais
 
-| ID | Requisito | Perfil | Situação |
+| RF | Requisito | Perfil | Situação |
 |---|---|---|---|
 | RF01 | Cadastrar e autenticar usuário | Todos | Implementado (autocadastro apenas para Paciente; médicos são cadastrados pela Diretoria) |
 | RF02 | Visualizar e editar dados próprios | Paciente, Médico | Parcial: o paciente edita nome, sexo e data de nascimento; o médico ainda não edita os próprios dados |
@@ -149,7 +149,7 @@ Doze casos de uso (UC01 a UC12), com descrição textual de cada um (pré-condi�
 
 ![Diagrama de casos de uso](docs/UML/casos-de-uso/casos-de-uso.png)
 
-| ID | Caso de uso | Ator(es) |
+| UC | Caso de uso | Ator(es) |
 |---|---|---|
 | UC01 | Autenticar no sistema | Paciente, Médico, Diretoria |
 | UC02 | Gerenciar dados cadastrais | Paciente |
@@ -319,5 +319,4 @@ No BlueJ, clique com o botão direito numa classe de teste e escolha **Test All*
 - Bloqueio de dias específicos na agenda do médico (folgas e feriados).
 - Visão geral de agendamentos e edição/exclusão de cadastros pela diretoria.
 - Edição dos dados do médico.
-- Controle de leitos e fila de espera (telas já desenhadas, sem backend).
 - Troca de senha pelo próprio usuário.
