@@ -1,3 +1,5 @@
+package src;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import java.time.DayOfWeek;
@@ -106,4 +108,68 @@ public class DisponibilidadeMedicoTest {
             new DisponibilidadeMedico(1, DayOfWeek.MONDAY, null, LocalTime.of(12, 0), 30, hoje, hoje);
         }, "Hora início não pode ser null.");
     }
+        @Test
+    public void ct130_naoDeveCriarDisponibilidadeComMedicoIdNegativoExtremoOuDuracaoMaiorQueTurno() {
+        LocalDate hoje = LocalDate.now();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(-99999, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, hoje, hoje);
+        }, "ID de médico negativo extremo deve ser rejeitado.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(8, 30), 60, hoje, hoje);
+        }, "Duração de 60 minutos em um turno de apenas 30 minutos deve ser bloqueada.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), -999, hoje, hoje);
+        }, "Duração negativa extrema deve ser bloqueada.");
+    }
+
+    @Test
+    public void ct131_naoDeveCriarDisponibilidadeComHoraFimNulaOuPeriodoInvertidoPorUmDia() {
+        LocalDate dia = LocalDate.of(2026, 12, 10);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), null, 30, dia, dia);
+        }, "Hora final nula deve ser bloqueada.");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, dia, dia.minusDays(1));
+        }, "validoAte 1 dia antes de validoDe deve ser rejeitado.");
+    }
+
+    @Test
+    public void ct132_deveGerarToStringFormatadoComDiaHorarioEDuracao() {
+        DisponibilidadeMedico disp = new DisponibilidadeMedico(
+                1, DayOfWeek.WEDNESDAY, LocalTime.of(14, 0), LocalTime.of(18, 0), 45, null, null);
+
+        String texto = disp.toString();
+        assertNotNull(texto);
+        assertTrue(texto.contains("WEDNESDAY"), "toString deve conter o dia da semana.");
+        assertTrue(texto.contains("14:00"), "toString deve conter a hora inicial.");
+        assertTrue(texto.contains("18:00"), "toString deve conter a hora final.");
+        assertTrue(texto.contains("45 min"), "toString deve conter a duração em minutos.");
+    }
+
+    @Test
+    public void ct133_FALHA_valeNaDataEstouraNullPointerExceptionQuandoDataForNula() {
+        DisponibilidadeMedico disp = new DisponibilidadeMedico(
+                1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, null, null);
+
+        // FALHA REAL DO CÓDIGO: valeNaData(null) não valida null e estoura NullPointerException!
+        assertThrows(IllegalArgumentException.class, () -> disp.valeNaData(null),
+                "FALHA ENCONTRADA: valeNaData(null) deveria lançar IllegalArgumentException, mas estoura NullPointerException.");
+    }
+
+    @Test
+    public void ct134_FALHA_disponibilidadeAceitaPeriodoDeValidadeInteiroNoPassado() {
+        LocalDate inicio1999 = LocalDate.of(1999, 1, 4);
+        LocalDate fim1999 = LocalDate.of(1999, 1, 25);
+
+        // FALHA REAL DO CÓDIGO: Permite criar disponibilidade cuja validade já expirou há décadas!
+        assertThrows(IllegalArgumentException.class, () -> {
+            new DisponibilidadeMedico(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), 30, inicio1999, fim1999);
+        }, "FALHA ENCONTRADA: Não deveria permitir cadastrar disponibilidade com validade inteira no passado (1999).");
+    }
+
 }
