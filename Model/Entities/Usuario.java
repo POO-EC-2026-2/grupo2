@@ -4,6 +4,8 @@ import java.text.SimpleDateFormat;
 import com.j256.ormlite.table.DatabaseTable;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.field.DataType;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
 import java.time.Period;
 import java.time.ZoneId;
 import java.time.LocalDate;
@@ -30,6 +32,31 @@ public abstract class Usuario
     
     @DatabaseField
     protected String senha;
+        /** SHA-226 hash generation */
+    private static String gerarHash(String texto) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = md.digest(texto.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : bytes) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 indisponível.", e);
+        }
+    }
+
+    public void setSenha(String senha) {
+        if (senha == null || senha.trim().isEmpty()) {
+            throw new IllegalArgumentException("Senha é obrigatória.");
+        }
+        this.senha = gerarHash(senha);
+    }
+
+    public boolean verificarSenha(String tentativa) {
+        return tentativa != null && senha != null && senha.equals(gerarHash(tentativa));//senha errada retorna false
+    }
     
     protected int idadeMinima() { 
         return 0; //padrão: sem idade mínima
@@ -52,9 +79,6 @@ public abstract class Usuario
         String n = nome.trim().replaceAll("\\s+", " ");
         if (!n.matches("[\\p{L}' -]+")) {
             throw new IllegalArgumentException("Nome deve conter apenas letras.");
-        }
-        if (n.replaceAll("[^\\p{L}]", "").length() < 3) {
-            throw new IllegalArgumentException("Nome muito curto.");
         }
         this.nome = n;
     }
