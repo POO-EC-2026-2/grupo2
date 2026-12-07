@@ -23,32 +23,36 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-public class DiretoriaHomeController
+public class DiretoriaHomeController extends ControladorBase
 {
     private static final int DIAS = 30;
     private static final Locale PT_BR = new Locale("pt", "BR");
 
+    public DiretoriaHomeController(Contexto ctx) {
+        super(ctx);
+    }
+
     @FXML
     private void cadastroGeral() {
-        CadastroDialog.abrir(null).ifPresent(u ->
-                App.info((u instanceof Medico ? "Médico" : "Paciente") + " " + u.getnome() + " cadastrado(a) com sucesso."));
+        CadastroDialog.abrir(ctx, null).ifPresent(u ->
+                navegador().info((u instanceof Medico ? "Médico" : "Paciente") + " " + u.getnome() + " cadastrado(a) com sucesso."));
     }
 
     @FXML
     private void agendarConsulta() {
-        List<Medico> medicos = App.medicos.loadAll();
+        List<Medico> medicos = ctx.medicos().loadAll();
         if (medicos.isEmpty()) {
-            App.erro("Nenhum médico cadastrado.");
+            navegador().erro("Nenhum médico cadastrado.");
             return;
         }
 
-        ComboBox<Paciente> paciente = new ComboBox<>(FXCollections.observableArrayList(App.pacientes.loadAll()));
+        ComboBox<Paciente> paciente = new ComboBox<>(FXCollections.observableArrayList(ctx.pacientes().loadAll()));
         paciente.setConverter(conversor(p -> p.getnome() + " - CPF " + DadosPacienteController.formatarCPF(p.getCPF())));
         paciente.setPromptText("Escolha o paciente");
         paciente.setPrefWidth(320);
         Button novoPaciente = new Button("Cadastrar paciente");
-        novoPaciente.setOnAction(e -> CadastroDialog.abrir(CadastroDialog.PACIENTE).ifPresent(u -> {
-            paciente.setItems(FXCollections.observableArrayList(App.pacientes.loadAll()));
+        novoPaciente.setOnAction(e -> CadastroDialog.abrir(ctx, CadastroDialog.PACIENTE).ifPresent(u -> {
+            paciente.setItems(FXCollections.observableArrayList(ctx.pacientes().loadAll()));
             paciente.getItems().stream().filter(p -> p.getId() == u.getId()).findFirst()
                     .ifPresent(p -> paciente.getSelectionModel().select(p));
         }));
@@ -66,7 +70,7 @@ public class DiretoriaHomeController
             @Override
             protected void updateItem(LocalDateTime dh, boolean v) {
                 super.updateItem(dh, v);
-                setText(v || dh == null ? null : App.formatar(dh) + "  ("
+                setText(v || dh == null ? null : Formato.dataHora(dh) + "  ("
                         + dh.getDayOfWeek().getDisplayName(TextStyle.FULL, PT_BR) + ")");
             }
         });
@@ -77,7 +81,7 @@ public class DiretoriaHomeController
             LocalDate hoje = LocalDate.now();
             List<LocalDateTime> itens = new ArrayList<>();
             for (Map.Entry<LocalDate, List<LocalTime>> dia :
-                    App.agendamento.listarHorariosDisponiveis(m.getId(), hoje, hoje.plusDays(DIAS)).entrySet())
+                    ctx.agendamento().listarHorariosDisponiveis(m.getId(), hoje, hoje.plusDays(DIAS)).entrySet())
                 for (LocalTime h : dia.getValue()) itens.add(dia.getKey().atTime(h));
             vazio.setText("Nenhum horário livre nos próximos " + DIAS + " dias.\n"
                     + "O médico precisa cadastrar os horários em \"Meus horários\".");
@@ -92,13 +96,13 @@ public class DiretoriaHomeController
             Medico m = medico.getValue();
             LocalDateTime dh = horarios.getSelectionModel().getSelectedItem();
             if (p == null || m == null || dh == null) {
-                App.erro("Escolha o paciente, o médico e um horário.");
+                navegador().erro("Escolha o paciente, o médico e um horário.");
                 return;
             }
-            boolean agendou = PreConsultaDialog.abrir("Pré-consulta de " + p.getnome() + " - " + App.formatar(dh), null,
-                    f -> App.agendamento.agendarComPreConsulta(m.getId(), p.getId(), dh, f[0], f[1], f[2], f[3], f[4]));
+            boolean agendou = PreConsultaDialog.abrir(navegador(), "Pré-consulta de " + p.getnome() + " - " + Formato.dataHora(dh), null,
+                    f -> ctx.agendamento().agendarComPreConsulta(m.getId(), p.getId(), dh, f[0], f[1], f[2], f[3], f[4]));
             if (agendou)
-                App.info("Consulta agendada:\n" + p.getnome() + " com " + m.getnome() + "\n" + App.formatar(dh));
+                navegador().info("Consulta agendada:\n" + p.getnome() + " com " + m.getnome() + "\n" + Formato.dataHora(dh));
             carregar.run();
         });
 
@@ -112,7 +116,7 @@ public class DiretoriaHomeController
         caixa.setPadding(new Insets(10));
 
         Dialog<Void> dialogo = new Dialog<>();
-        dialogo.initOwner(App.getPalco());
+        dialogo.initOwner(navegador().getPalco());
         dialogo.setTitle("Agendar consulta para paciente");
         dialogo.getDialogPane().setContent(caixa);
         dialogo.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
@@ -120,7 +124,7 @@ public class DiretoriaHomeController
     }
 
     @FXML
-    private void voltar() { App.sair(); }
+    private void voltar() { navegador().sair(); }
 
     private static <T> StringConverter<T> conversor(java.util.function.Function<T, String> f) {
         return new StringConverter<T>() {

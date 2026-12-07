@@ -17,12 +17,15 @@ public class SelecionarMedicoController extends DadosPacienteController
     @FXML private TableColumn<Medico, String> colNome;
     @FXML private TableColumn<Medico, String> colEspecialidade;
     @FXML private TableColumn<Medico, Void> colAcao;
+    public SelecionarMedicoController(Contexto ctx) {
+        super(ctx);
+    }
 
     @Override
     @FXML
     public void initialize() {
         super.initialize();
-        labelUnidade.setText(App.UNIDADE);
+        labelUnidade.setText(Contexto.UNIDADE);
 
         colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getnome()));
         colEspecialidade.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEspecialidade()));
@@ -40,7 +43,7 @@ public class SelecionarMedicoController extends DadosPacienteController
         });
 
         tabelaMedicos.setPlaceholder(new Label("Nenhum médico cadastrado."));
-        tabelaMedicos.setItems(FXCollections.observableArrayList(App.medicos.loadAll()));
+        tabelaMedicos.setItems(FXCollections.observableArrayList(ctx.medicos().loadAll()));
         tabelaMedicos.setOnMouseClicked(e -> {
             Medico m = tabelaMedicos.getSelectionModel().getSelectedItem();
             if (e.getClickCount() == 2 && m != null) escolher(m);
@@ -48,7 +51,7 @@ public class SelecionarMedicoController extends DadosPacienteController
     }
 
     private void escolher(Medico medico) {
-        App.medicoSelecionado = medico;
-        App.trocarTela("PACIENTE/concluiragendamento PACIENTE.fxml");
+        sessao().setMedicoSelecionado(medico);
+        navegador().trocarTela("PACIENTE/concluiragendamento PACIENTE.fxml");
     }
 }

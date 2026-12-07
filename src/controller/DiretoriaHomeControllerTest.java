@@ -11,19 +11,21 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class DiretoriaHomeControllerTest {
+    private Database database;
+    private Contexto ctx;
     private DiretoriaHomeController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new DiretoriaHomeController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new DiretoriaHomeController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.medicos = null;
-        App.pacientes = null;
-        App.diretores = null;
-        App.diretorLogado = null;
+        database.close();
+        ctx.sessao().setDiretorLogado(null);
     }
 
     private void invocarInitialize() throws Throwable {
@@ -67,23 +69,14 @@ public class DiretoriaHomeControllerTest {
     }
 
     @Test
-    public void ct326_FALHA_BACKEND_initializeEstouraNullPointerQuandoRepositoriosNaoForemIniciados() {
-        App.medicos = null;
-        App.pacientes = null;
-        App.diretores = null;
-
-        assertThrows(IllegalStateException.class, () -> {
-            invocarInitialize();
-        }, "BUG BACKEND: initialize() deveria lançar IllegalStateException se os repositórios forem null, mas estoura NullPointerException.");
+    public void ct326_naoDeveCriarControllerSemContexto() {
+        assertThrows(IllegalArgumentException.class, () -> new DiretoriaHomeController(null));
     }
 
     @Test
     public void ct327_FALHA_BACKEND_initializeEstouraNullPointerQuandoLabelsFxmlForemNulos() {
         Database db = new Database(":memory:");
         try {
-            App.medicos = new MedicoRepository(db);
-            App.pacientes = new PacienteRepository(db);
-            App.diretores = new DiretorRepository(db);
 
             assertThrows(IllegalStateException.class, () -> {
                 invocarInitialize();
@@ -95,7 +88,7 @@ public class DiretoriaHomeControllerTest {
 
     @Test
     public void ct328_FALHA_BACKEND_cadastrarMedicoNaoValidaSeDiretorEstaAutenticado() {
-        App.diretorLogado = null;
+        ctx.sessao().setDiretorLogado(null);
 
         assertThrows(IllegalStateException.class, () -> {
             Method m = DiretoriaHomeController.class.getDeclaredMethod("cadastrarMedico");
@@ -106,6 +99,6 @@ public class DiretoriaHomeControllerTest {
                 if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
                 throw e;
             }
-        }, "BUG SEGURANÇA BACKEND: Cadastro de médico deveria exigir sessão ativa da diretoria (App.diretorLogado != null).");
+        }, "BUG SEGURANÇA BACKEND: Cadastro de médico deveria exigir sessão ativa da diretoria (ctx.sessao().getDiretorLogado() != null).");
     }
 }

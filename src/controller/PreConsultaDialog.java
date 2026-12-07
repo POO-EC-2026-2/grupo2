@@ -12,7 +12,8 @@ import javafx.scene.layout.GridPane;
 
 public class PreConsultaDialog
 {
-    public static boolean abrir(String titulo, Consulta existente, Consumer<String[]> acao) {
+    public static boolean abrir(Navegador nav, String titulo, Consulta existente, Consumer<String[]> acao) {
+        if (nav == null) throw new IllegalArgumentException("Navegador é obrigatório");
         TextArea sintomas = area("Ex.: dor de cabeça forte, febre de 38 °C, enjoo");
         TextField inicio = new TextField();
         inicio.setPromptText("Ex.: há 3 dias, desde 01/12");
@@ -41,7 +42,7 @@ public class PreConsultaDialog
         form.add(new Label("* obrigatório"), 1, 5);
 
         Dialog<ButtonType> dialogo = new Dialog<>();
-        dialogo.initOwner(App.getPalco());
+        dialogo.initOwner(nav.getPalco());
         dialogo.setTitle(titulo);
         dialogo.setHeaderText("Conte ao médico como você está se sentindo.");
         dialogo.getDialogPane().setContent(form);
@@ -54,7 +55,7 @@ public class PreConsultaDialog
                         alergias.getText(), observacoes.getText() });
                 ok[0] = true;
             } catch (RuntimeException ex) {
-                App.erro(ex.getMessage());
+                nav.erro(ex.getMessage());
                 e.consume();
             }
         });

@@ -1,5 +1,6 @@
 package controller;
 
+import model.persistencia.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,16 +9,21 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class PacienteHomeControllerTest {
+    private Database database;
+    private Contexto ctx;
     private PacienteHomeController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new PacienteHomeController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new PacienteHomeController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.pacienteLogado = null;
+        database.close();
+        ctx.sessao().setPacienteLogado(null);
     }
 
     @Test
@@ -51,7 +57,7 @@ public class PacienteHomeControllerTest {
 
     @Test
     public void ct321_FALHA_BACKEND_agendarConsultaNaoValidaSePacienteEstaLogadoAntesDeNavegar() {
-        App.pacienteLogado = null;
+        ctx.sessao().setPacienteLogado(null);
 
         assertThrows(IllegalStateException.class, () -> {
             Method m = PacienteHomeController.class.getDeclaredMethod("agendarConsulta");
@@ -62,12 +68,12 @@ public class PacienteHomeControllerTest {
                 if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
                 throw e;
             }
-        }, "BUG BACKEND: agendarConsulta() deveria bloquear navegação com IllegalStateException quando App.pacienteLogado for null.");
+        }, "BUG BACKEND: agendarConsulta() deveria bloquear navegação com IllegalStateException quando ctx.sessao().getPacienteLogado() for null.");
     }
 
     @Test
     public void ct322_FALHA_BACKEND_consultasAgendadasNaoValidaSessaoAtivaDoPaciente() {
-        App.pacienteLogado = null;
+        ctx.sessao().setPacienteLogado(null);
 
         assertThrows(IllegalStateException.class, () -> {
             Method m = PacienteHomeController.class.getDeclaredMethod("consultasAgendadas");
@@ -78,6 +84,6 @@ public class PacienteHomeControllerTest {
                 if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
                 throw e;
             }
-        }, "BUG BACKEND: consultasAgendadas() deveria exigir App.pacienteLogado != null antes de trocar de tela.");
+        }, "BUG BACKEND: consultasAgendadas() deveria exigir ctx.sessao().getPacienteLogado() != null antes de trocar de tela.");
     }
 }

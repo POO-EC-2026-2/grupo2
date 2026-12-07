@@ -1,6 +1,8 @@
 package controller;
 
+import model.persistencia.*;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
@@ -8,11 +10,20 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class EmConstrucaoControllerTest {
+    private Database database;
+    private Contexto ctx;
     private EmConstrucaoController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new EmConstrucaoController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new EmConstrucaoController(ctx);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
     }
 
     @Test

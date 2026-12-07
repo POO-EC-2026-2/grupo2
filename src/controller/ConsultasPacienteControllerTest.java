@@ -1,14 +1,20 @@
 package controller;
 
 import model.entidades.*;
+import model.persistencia.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 public class ConsultasPacienteControllerTest {
     private static class ConsultasPacienteConcreto extends ConsultasPacienteController {
+        ConsultasPacienteConcreto(Contexto ctx) {
+            super(ctx);
+        }
+
         @Override
         protected boolean mostrar(Consulta c, LocalDateTime agora) {
             return c != null && c.isAtiva();
@@ -20,11 +26,18 @@ public class ConsultasPacienteControllerTest {
         }
     }
 
+    private Database database;
     private ConsultasPacienteController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new ConsultasPacienteConcreto();
+        database = new Database(":memory:");
+        controller = new ConsultasPacienteConcreto(new Contexto(database, new NavegadorDeTeste()));
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
     }
 
     @Test

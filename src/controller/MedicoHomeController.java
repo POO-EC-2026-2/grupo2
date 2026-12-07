@@ -32,14 +32,18 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-public class MedicoHomeController
+public class MedicoHomeController extends ControladorBase
 {
     private static final Locale PT_BR = new Locale("pt", "BR");
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    public MedicoHomeController(Contexto ctx) {
+        super(ctx);
+    }
+
     @FXML
     private void consultarAgenda() {
-        Medico m = App.medicoLogado;
+        Medico m = sessao().getMedicoLogado();
         if (m == null) return;
         LocalDate[] segunda = { semanaInicial(m) };
 
@@ -61,7 +65,7 @@ public class MedicoHomeController
                     return;
                 }
                 Consulta c = (Consulta) item;
-                Paciente p = App.pacientes.loadFromId(c.getPacienteId());
+                Paciente p = ctx.pacientes().loadFromId(c.getPacienteId());
                 setText("    " + c.getDataHora().toLocalTime() + " - " + c.getFim().toLocalTime() + "   "
                         + (p == null ? "?" : p.getnome())
                         + (c.temPreConsulta() ? "" : "   (sem pré-consulta)")
@@ -74,7 +78,7 @@ public class MedicoHomeController
             titulo.setText("Semana de " + ini.format(DATA) + " a " + fim.format(DATA));
             List<Object> itens = new ArrayList<>();
             LocalDate diaAtual = null;
-            for (Consulta c : App.agendamento.consultasDoMedico(m.getId())) {
+            for (Consulta c : ctx.agendamento().consultasDoMedico(m.getId())) {
                 LocalDate dia = c.getDataHora().toLocalDate();
                 if (!c.isAtiva() || dia.isBefore(ini) || dia.isAfter(fim)) continue;
                 if (!dia.equals(diaAtual)) {
@@ -87,7 +91,7 @@ public class MedicoHomeController
             lista.setItems(FXCollections.observableArrayList(itens));
             Consulta prox = proximaConsulta(m);
             vazio.setText("Nenhuma consulta nesta semana."
-                    + (prox == null ? "" : "\nPróxima consulta: " + App.formatar(prox.getDataHora())));
+                    + (prox == null ? "" : "\nPróxima consulta: " + Formato.dataHora(prox.getDataHora())));
         };
         recarregar.run();
 
@@ -105,7 +109,7 @@ public class MedicoHomeController
         abrir.setDefaultButton(true);
         Runnable abrirSelecionada = () -> {
             Object sel = lista.getSelectionModel().getSelectedItem();
-            if (!(sel instanceof Consulta)) { App.erro("Selecione uma consulta."); return; }
+            if (!(sel instanceof Consulta)) { navegador().erro("Selecione uma consulta."); return; }
             abrirConsulta((Consulta) sel);
             recarregar.run();
         };
@@ -118,13 +122,13 @@ public class MedicoHomeController
         Button cancelar = new Button("Cancelar consulta selecionada");
         cancelar.setOnAction(e -> {
             Object sel = lista.getSelectionModel().getSelectedItem();
-            if (!(sel instanceof Consulta)) { App.erro("Selecione uma consulta."); return; }
+            if (!(sel instanceof Consulta)) { navegador().erro("Selecione uma consulta."); return; }
             Consulta c = (Consulta) sel;
-            if (!App.confirmar("Cancelar a consulta de " + App.formatar(c.getDataHora()) + "?")) return;
+            if (!navegador().confirmar("Cancelar a consulta de " + Formato.dataHora(c.getDataHora()) + "?")) return;
             try {
-                App.agendamento.cancelar(c);
+                ctx.agendamento().cancelar(c);
             } catch (RuntimeException ex) {
-                App.erro(ex.getMessage());
+                navegador().erro(ex.getMessage());
             }
             recarregar.run();
         });
@@ -137,7 +141,7 @@ public class MedicoHomeController
 
     @FXML
     private void meusHorarios() {
-        Medico m = App.medicoLogado;
+        Medico m = sessao().getMedicoLogado();
         if (m == null) return;
 
         ListView<DisponibilidadeMedico> lista = new ListView<>();
@@ -151,15 +155,15 @@ public class MedicoHomeController
             }
         });
         Runnable recarregar = () -> lista.setItems(
-                FXCollections.observableArrayList(App.agendamento.listarDisponibilidades(m.getId())));
+                FXCollections.observableArrayList(ctx.agendamento().listarDisponibilidades(m.getId())));
         recarregar.run();
 
         Button remover = new Button("Remover selecionado");
         remover.setOnAction(e -> {
             DisponibilidadeMedico d = lista.getSelectionModel().getSelectedItem();
-            if (d == null) { App.erro("Selecione um horário."); return; }
-            if (!App.confirmar("Remover " + descrever(d) + "?\nConsultas já marcadas não são canceladas.")) return;
-            App.agendamento.removerDisponibilidade(d);
+            if (d == null) { navegador().erro("Selecione um horário."); return; }
+            if (!navegador().confirmar("Remover " + descrever(d) + "?\nConsultas já marcadas não são canceladas.")) return;
+            ctx.agendamento().removerDisponibilidade(d);
             recarregar.run();
         });
 
@@ -199,11 +203,11 @@ public class MedicoHomeController
                 } catch (NumberFormatException ex) {
                     throw new IllegalArgumentException("Duração deve ser um número de minutos");
                 }
-                App.agendamento.adicionarDisponibilidade(m.getId(), dia.getValue(), hi, hf, dur,
+                ctx.agendamento().adicionarDisponibilidade(m.getId(), dia.getValue(), hi, hf, dur,
                         de.getValue(), ate.getValue());
                 recarregar.run();
             } catch (IllegalArgumentException ex) {
-                App.erro(ex.getMessage());
+                navegador().erro(ex.getMessage());
             }
         });
 
@@ -214,15 +218,15 @@ public class MedicoHomeController
     }
 
     @FXML
-    private void voltar() { App.sair(); }
+    private void voltar() { navegador().sair(); }
 
     private void abrirConsulta(Consulta c) {
-        Paciente p = App.pacientes.loadFromId(c.getPacienteId());
+        Paciente p = ctx.pacientes().loadFromId(c.getPacienteId());
 
         Label cabecalho = new Label((p == null ? "Paciente ?" : p.getnome())
                 + (p != null && p.getIdade() >= 0 ? ", " + p.getIdade() + " anos" : "")
                 + (p != null && p.getsexo() != null ? ", " + p.getsexo() : "")
-                + "\nConsulta em " + App.formatar(c.getDataHora()));
+                + "\nConsulta em " + Formato.dataHora(c.getDataHora()));
         cabecalho.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
 
         TextArea pre = leitura(c.temPreConsulta()
@@ -234,10 +238,10 @@ public class MedicoHomeController
                 : "O paciente não preencheu a pré-consulta.", 6);
 
         StringBuilder hist = new StringBuilder();
-        for (Consulta antiga : App.agendamento.consultasDoPaciente(c.getPacienteId())) {
+        for (Consulta antiga : ctx.agendamento().consultasDoPaciente(c.getPacienteId())) {
             if (antiga.getId() == c.getId() || !antiga.temPosConsulta()) continue;
-            Medico med = App.medico(antiga.getMedicoId());
-            hist.append(App.formatar(antiga.getDataHora())).append(" - ")
+            Medico med = ctx.medico(antiga.getMedicoId());
+            hist.append(Formato.dataHora(antiga.getDataHora())).append(" - ")
                 .append(med == null ? "?" : med.getnome()).append("\n  Anotações: ").append(antiga.getAnotacoesMedico());
             if (!antiga.getDiagnostico().isEmpty()) hist.append("\n  Diagnóstico: ").append(antiga.getDiagnostico());
             if (!antiga.getPrescricao().isEmpty()) hist.append("\n  Prescrição: ").append(antiga.getPrescricao());
@@ -265,17 +269,17 @@ public class MedicoHomeController
         caixa.setPrefWidth(560);
 
         Dialog<ButtonType> dialogo = new Dialog<>();
-        dialogo.initOwner(App.getPalco());
+        dialogo.initOwner(navegador().getPalco());
         dialogo.setTitle("Consulta - " + (p == null ? "" : p.getnome()));
         dialogo.getDialogPane().setContent(caixa);
         ButtonType salvar = new ButtonType("Salvar pós-consulta", ButtonBar.ButtonData.OK_DONE);
         dialogo.getDialogPane().getButtonTypes().addAll(salvar, ButtonType.CLOSE);
         dialogo.getDialogPane().lookupButton(salvar).addEventFilter(ActionEvent.ACTION, e -> {
             try {
-                App.agendamento.registrarPosConsulta(c, anotacoes.getText(), diagnostico.getText(), prescricao.getText());
-                App.info("Pós-consulta salva.");
+                ctx.agendamento().registrarPosConsulta(c, anotacoes.getText(), diagnostico.getText(), prescricao.getText());
+                navegador().info("Pós-consulta salva.");
             } catch (RuntimeException ex) {
-                App.erro(ex.getMessage());
+                navegador().erro(ex.getMessage());
                 e.consume();
             }
         });
@@ -305,14 +309,14 @@ public class MedicoHomeController
 
     private static String ouNada(String s) { return s.isEmpty() ? "nenhum(a) informado(a)" : s; }
 
-    private static Consulta proximaConsulta(Medico m) {
+    private Consulta proximaConsulta(Medico m) {
         LocalDateTime agora = LocalDateTime.now();
-        for (Consulta c : App.agendamento.consultasDoMedico(m.getId()))
+        for (Consulta c : ctx.agendamento().consultasDoMedico(m.getId()))
             if (c.isAtiva() && c.getDataHora().isAfter(agora)) return c;
         return null;
     }
 
-    private static LocalDate semanaInicial(Medico m) {
+    private LocalDate semanaInicial(Medico m) {
         LocalDate esta = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         Consulta prox = proximaConsulta(m);
         if (prox == null) return esta;
@@ -335,9 +339,9 @@ public class MedicoHomeController
                 + d.getHoraFim() + " (" + d.getDuracaoMinutos() + " min)" + periodo;
     }
 
-    private static void mostrarDialogo(String titulo, javafx.scene.Node conteudo) {
+    private void mostrarDialogo(String titulo, javafx.scene.Node conteudo) {
         Dialog<Void> dialogo = new Dialog<>();
-        dialogo.initOwner(App.getPalco());
+        dialogo.initOwner(navegador().getPalco());
         dialogo.setTitle(titulo);
         dialogo.getDialogPane().setContent(conteudo);
         dialogo.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);

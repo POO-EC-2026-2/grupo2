@@ -10,24 +10,20 @@ import org.junit.jupiter.api.Test;
 import java.util.Calendar;
 
 public class LoginMedicoControllerTest {
+    private Contexto ctx;
     private Database database;
     private LoginMedicoController controller;
 
     @BeforeEach
     public void setUp() {
         database = new Database(":memory:");
-        App.medicos = new MedicoRepository(database);
-        App.pacientes = new PacienteRepository(database);
-        App.diretores = new DiretorRepository(database);
-        controller = new LoginMedicoController();
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new LoginMedicoController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.medicos = null;
-        App.pacientes = null;
-        App.diretores = null;
-        App.medicoLogado = null;
+        ctx.sessao().setMedicoLogado(null);
         database.close();
     }
 
@@ -44,7 +40,7 @@ public class LoginMedicoControllerTest {
         m.setufcrm("GO");
         m.setEspecialidade("Ortopedia");
         m.setSenha(senha);
-        return App.medicos.create(m);
+        return ctx.medicos().create(m);
     }
 
     @Test
@@ -79,12 +75,12 @@ public class LoginMedicoControllerTest {
         Paciente p = new Paciente();
         p.setnome("Paciente Comum");
         p.setCPF("52998224725");
-        App.pacientes.create(p);
+        ctx.pacientes().create(p);
 
         Diretor d = new Diretor();
         d.setnome("Diretor Geral");
         d.setCPF("11144477735");
-        App.diretores.create(d);
+        ctx.diretores().create(d);
 
         assertNull(controller.buscar("52998224725"),
                 "Paciente cadastrado não pode ser autenticado na tela de login de médicos.");

@@ -1,11 +1,8 @@
 package controller;
 
-import model.servico.*;
 import model.persistencia.*;
 import model.entidades.*;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -14,40 +11,25 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
-public class App extends Application
+public class App extends Application implements Navegador
 {
-    public static final String UNIDADE = "Hospital Grupo 2";
-    public static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
     public static final String CPF_DIRETORIA_PADRAO = "11144477735";
     public static final String SENHA_DIRETORIA_PADRAO = "admin";
 
-    private static Stage palco;
-    private static Database database;
-
-    public static PacienteRepository pacientes;
-    public static MedicoRepository medicos;
-    public static DiretorRepository diretores;
-    public static AgendamentoService agendamento;
-
-    public static Paciente pacienteLogado;
-    public static Medico medicoLogado;
-    public static Diretor diretorLogado;
-    public static Medico medicoSelecionado;
-    public static Consulta consultaSelecionada;
+    private Stage palco;
+    private Database database;
+    private Contexto contexto;
 
     @Override
     public void start(Stage stage) {
         database = new Database("hospital.db");
-        pacientes = new PacienteRepository(database);
-        medicos = new MedicoRepository(database);
-        diretores = new DiretorRepository(database);
-        agendamento = new AgendamentoService(database);
-        criarDiretoriaPadrao();
+        contexto = new Contexto(database, this);
+        criarDiretoriaPadrao(contexto.diretores());
 
         palco = stage;
-        palco.setTitle(UNIDADE);
+        palco.setTitle(Contexto.UNIDADE);
         palco.setResizable(false);
         trocarTela("paginainicial.fxml");
         palco.show();
@@ -58,7 +40,7 @@ public class App extends Application
         if (database != null) database.close();
     }
 
-    private static void criarDiretoriaPadrao() {
+    static void criarDiretoriaPadrao(DiretorRepository diretores) {
         if (diretores.count() > 0) return;
         Diretor d = new Diretor();
         d.setnome("Diretoria");
@@ -69,9 +51,11 @@ public class App extends Application
                 + " / senha " + SENHA_DIRETORIA_PADRAO + " (troque depois)");
     }
 
-    public static void trocarTela(String caminho) {
+    @Override
+    public void trocarTela(String caminho) {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/view/" + caminho));
+            loader.setControllerFactory(this::criarController);
             Parent raiz = loader.load();
             palco.setScene(new Scene(raiz));
         } catch (IOException | RuntimeException e) {
@@ -80,32 +64,33 @@ public class App extends Application
         }
     }
 
-    public static void sair() {
-        pacienteLogado = null;
-        medicoLogado = null;
-        diretorLogado = null;
-        medicoSelecionado = null;
-        consultaSelecionada = null;
+    private Object criarController(Class<?> tipo) {
+        try {
+            return tipo.getConstructor(Contexto.class).newInstance(contexto);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("O controller " + tipo.getSimpleName()
+                    + " precisa de um construtor público que receba Contexto", e);
+        }
+    }
+
+    @Override
+    public void sair() {
+        contexto.sessao().limpar();
         trocarTela("paginainicial.fxml");
     }
 
-    public static String formatar(LocalDateTime dataHora) {
-        return dataHora == null ? "" : dataHora.format(FORMATO_DATA_HORA);
-    }
-
-    public static Medico medico(int id) {
-        return id > 0 ? medicos.loadFromId(id) : null;
-    }
-
-    public static void erro(String mensagem) {
+    @Override
+    public void erro(String mensagem) {
         mostrar(Alert.AlertType.ERROR, mensagem);
     }
 
-    public static void info(String mensagem) {
+    @Override
+    public void info(String mensagem) {
         mostrar(Alert.AlertType.INFORMATION, mensagem);
     }
 
-    public static boolean confirmar(String mensagem) {
+    @Override
+    public boolean confirmar(String mensagem) {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, mensagem, ButtonType.YES, ButtonType.NO);
         a.setHeaderText(null);
         a.initOwner(palco);
@@ -113,14 +98,15 @@ public class App extends Application
         return r.isPresent() && r.get() == ButtonType.YES;
     }
 
-    private static void mostrar(Alert.AlertType tipo, String mensagem) {
+    private void mostrar(Alert.AlertType tipo, String mensagem) {
         Alert a = new Alert(tipo, mensagem, ButtonType.OK);
         a.setHeaderText(null);
         if (palco != null && palco.getScene() != null) a.initOwner(palco);
         a.showAndWait();
     }
 
-    public static Stage getPalco() { return palco; }
+    @Override
+    public Window getPalco() { return palco; }
 
     public static void main(String[] args) {
         launch(args);

@@ -1,5 +1,6 @@
 package controller;
 
+import model.persistencia.*;
 import model.entidades.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,19 +12,23 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class ConcluirAgendamentoControllerTest {
+    private Database database;
+    private Contexto ctx;
     private ConcluirAgendamentoController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new ConcluirAgendamentoController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new ConcluirAgendamentoController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.medicoSelecionado = null;
-        App.pacienteLogado = null;
-        App.consultaSelecionada = null;
-        App.agendamento = null;
+        database.close();
+        ctx.sessao().setMedicoSelecionado(null);
+        ctx.sessao().setPacienteLogado(null);
+        ctx.sessao().setConsultaSelecionada(null);
     }
 
     @Test
@@ -66,17 +71,17 @@ public class ConcluirAgendamentoControllerTest {
 
     @Test
     public void ct271_FALHA_BACKEND_initializeEstouraNullPointerQuandoMedicoSelecionadoForNulo() {
-        App.medicoSelecionado = null;
+        ctx.sessao().setMedicoSelecionado(null);
 
         assertThrows(IllegalStateException.class, () -> {
             controller.initialize();
-        }, "BUG BACKEND: initialize() deveria lançar IllegalStateException se App.medicoSelecionado for null, mas estoura NullPointerException.");
+        }, "BUG BACKEND: initialize() deveria lançar IllegalStateException se ctx.sessao().getMedicoSelecionado() for null, mas estoura NullPointerException.");
     }
 
     @Test
     public void ct272_FALHA_BACKEND_concluirEstouraNullPointerQuandoPacienteLogadoForNulo() {
-        App.pacienteLogado = null;
-        App.medicoSelecionado = new Medico();
+        ctx.sessao().setPacienteLogado(null);
+        ctx.sessao().setMedicoSelecionado(new Medico());
 
         assertThrows(IllegalStateException.class, () -> {
             Method concluir = ConcluirAgendamentoController.class.getDeclaredMethod("concluir");
@@ -87,7 +92,7 @@ public class ConcluirAgendamentoControllerTest {
                 if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
                 throw e;
             }
-        }, "BUG BACKEND: concluir() deveria validar se App.pacienteLogado != null antes de processar o agendamento.");
+        }, "BUG BACKEND: concluir() deveria validar se ctx.sessao().getPacienteLogado() != null antes de processar o agendamento.");
     }
 
     @Test

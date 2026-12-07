@@ -3,12 +3,16 @@ package controller;
 import model.entidades.*;
 public class LoginMedicoController extends LoginController
 {
+    public LoginMedicoController(Contexto ctx) {
+        super(ctx);
+    }
+
     @Override
-    protected Usuario buscar(String cpf) { return App.medicos.loadByCPF(cpf); }
+    protected Usuario buscar(String cpf) { return ctx.medicos().loadByCPF(cpf); }
 
     @Override
     protected void abrirInicio(Usuario usuario) {
-        App.medicoLogado = (Medico) usuario;
-        App.trocarTela("paginicial MÉDICO.fxml");
+        sessao().setMedicoLogado((Medico) usuario);
+        navegador().trocarTela("paginicial MÉDICO.fxml");
     }
 }

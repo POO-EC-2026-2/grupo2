@@ -1,18 +1,29 @@
 package controller;
 
+import model.persistencia.*;
 import model.entidades.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 public class ConsultasAgendadasControllerTest {
+    private Database database;
+    private Contexto ctx;
     private ConsultasAgendadasController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new ConsultasAgendadasController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new ConsultasAgendadasController(ctx);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
     }
 
     @Test

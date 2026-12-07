@@ -18,7 +18,7 @@ alt UC11 / UC12 - Cadastro Geral (Medico ou Paciente)
   Repo -> Database : INSERT Medico / Paciente
   Database --> Repo : ok
   Repo --> DiretoriaHomeController : Optional<Usuario>
-  DiretoriaHomeController --> Diretor : confirmacao (App.info)
+  DiretoriaHomeController --> Diretor : confirmacao (Navegador.info)
 else UC04 (via Diretoria) - Agendar Consulta para Paciente
   Diretor -> DiretoriaHomeController : agendarConsulta()
   opt Novo paciente na hora ("Cadastrar paciente")

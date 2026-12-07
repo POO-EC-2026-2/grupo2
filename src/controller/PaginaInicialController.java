@@ -2,14 +2,18 @@ package controller;
 
 import javafx.fxml.FXML;
 
-public class PaginaInicialController
+public class PaginaInicialController extends ControladorBase
 {
-    @FXML
-    private void abrirPaciente() { App.trocarTela("loginPACIENTE.fxml"); }
+    public PaginaInicialController(Contexto ctx) {
+        super(ctx);
+    }
 
     @FXML
-    private void abrirMedico() { App.trocarTela("loginMÉDICO.fxml"); }
+    private void abrirPaciente() { navegador().trocarTela("loginPACIENTE.fxml"); }
 
     @FXML
-    private void abrirDiretoria() { App.trocarTela("loginDIRETORIA.fxml"); }
+    private void abrirMedico() { navegador().trocarTela("loginMÉDICO.fxml"); }
+
+    @FXML
+    private void abrirDiretoria() { navegador().trocarTela("loginDIRETORIA.fxml"); }
 }

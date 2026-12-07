@@ -9,20 +9,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class LoginDiretoriaControllerTest {
+    private Contexto ctx;
     private Database database;
     private LoginDiretoriaController controller;
 
     @BeforeEach
     public void setUp() {
         database = new Database(":memory:");
-        App.diretores = new DiretorRepository(database);
-        controller = new LoginDiretoriaController();
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new LoginDiretoriaController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.diretores = null;
-        App.diretorLogado = null;
+        ctx.sessao().setDiretorLogado(null);
         database.close();
     }
 
@@ -32,7 +32,7 @@ public class LoginDiretoriaControllerTest {
         d.setnome("Diretoria Geral");
         d.setCPF("11144477735");
         d.setSenha("admin123");
-        App.diretores.create(d);
+        ctx.diretores().create(d);
 
         Usuario encontradoSemMascara = controller.buscar("11144477735");
         Usuario encontradoComMascara = controller.buscar("111.444.777-35");

@@ -6,6 +6,10 @@ import javafx.fxml.FXML;
 
 public class ConsultasAgendadasController extends ConsultasPacienteController
 {
+    public ConsultasAgendadasController(Contexto ctx) {
+        super(ctx);
+    }
+
     @Override
     protected boolean mostrar(Consulta c, LocalDateTime agora) {
         return c.isAtiva() && c.getDataHora().isAfter(agora);
@@ -21,8 +25,8 @@ public class ConsultasAgendadasController extends ConsultasPacienteController
         tabela.setOnMouseClicked(e -> {
             Consulta c = tabela.getSelectionModel().getSelectedItem();
             if (e.getClickCount() == 2 && c != null) {
-                App.consultaSelecionada = c;
-                App.trocarTela("PACIENTE/verificarconsultaagendada(ou cancelar ) PACIENTE.fxml");
+                sessao().setConsultaSelecionada(c);
+                navegador().trocarTela("PACIENTE/verificarconsultaagendada(ou cancelar ) PACIENTE.fxml");
             }
         });
     }

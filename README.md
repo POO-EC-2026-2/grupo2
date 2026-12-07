@@ -225,9 +225,13 @@ Detalhados em [`docs/UML/sequencia`](docs/UML/sequencia/README.md):
 | **Model - Persistência** | `Database`, `UsuarioRepository<T>`, `PacienteRepository`, `MedicoRepository`, `DiretorRepository`, `ConsultaRepository`, `DisponibilidadeRepository` | Acesso ao banco SQLite com ORMLite |
 | **Model - Serviço** | `AgendamentoService` | Regras de agendamento, horários livres, cancelamento, pré e pós-consulta |
 | **View** | Arquivos `.fxml` em `src/view/` | Telas JavaFX |
-| **Controller** | `App` e as classes `*Controller`, `CadastroDialog`, `PreConsultaDialog` | Ligam as telas ao Model e controlam a navegação |
+| **Controller** | `App`, `Contexto`, `Sessao`, `Navegador`, `ControladorBase`, as classes `*Controller`, `CadastroDialog`, `PreConsultaDialog` | Ligam as telas ao Model e controlam a navegação |
 
-A classe `App` é o ponto de entrada. Ela cria a conexão com o banco, os repositórios e o serviço, guarda quem está logado e troca as telas.
+A classe `App` é o ponto de entrada. Ela abre o banco, cria o `Contexto` e implementa `Navegador` (troca de telas e mensagens).
+
+O `Contexto` reúne os repositórios, o `AgendamentoService`, a `Sessao` (quem está logado e o que foi selecionado) e o `Navegador`. Não há estado global: todo controller herda de `ControladorBase` e recebe o `Contexto` pelo construtor, entregue pela fábrica de controllers do `FXMLLoader`. Por isso, **todo controller novo precisa de um construtor público `NomeController(Contexto ctx)`**. Nos testes, o `Contexto` é montado com um banco `:memory:` e um `NavegadorDeTeste`, que registra telas e mensagens em vez de abrir janelas.
+
+O agendamento com pré-consulta roda numa transação do banco: se a pré-consulta for inválida, a consulta não fica salva.
 
 ### 5.2 Conceitos de POO aplicados
 
@@ -276,8 +280,9 @@ grupo2/
 ### 6.2 Passo a passo
 
 1. Clonar o repositório e abrir a pasta `src` no BlueJ (**Projeto → Abrir projeto**).
-2. Clicar em **Compilar**. Sempre recompile depois de atualizar o código; sem isso o BlueJ roda as classes antigas.
-3. Clicar com o botão direito na classe `App` (pacote `controller`) e escolher **Run JavaFX Application**.
+2. Dar duplo clique no pacote `controller` para abri-lo. Na raiz só aparecem as pastas `controller` e `model`; o **Compilar** compila apenas as classes do pacote aberto, então na raiz ele não faz nada.
+3. Na janela do pacote `controller`, clicar em **Compilar** (as classes de `model` usadas também são compiladas). Sempre recompile depois de atualizar o código; sem isso o BlueJ roda as classes antigas.
+4. Clicar com o botão direito na classe `App` e escolher **Run JavaFX Application**.
 
 Na primeira execução é criado o arquivo `hospital.db` (ignorado pelo Git) e um usuário da diretoria:
 
