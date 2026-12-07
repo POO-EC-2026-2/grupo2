@@ -1,3 +1,4 @@
+package Model.Entities;
 import java.time.LocalDateTime;
 import com.j256.ormlite.table.DatabaseTable;
 import com.j256.ormlite.field.DatabaseField;
