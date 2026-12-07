@@ -280,8 +280,9 @@ grupo2/
 ### 6.2 Passo a passo
 
 1. Clonar o repositório e abrir a pasta `src` no BlueJ (**Projeto → Abrir projeto**).
-2. Clicar em **Compilar**. Sempre recompile depois de atualizar o código; sem isso o BlueJ roda as classes antigas.
-3. Clicar com o botão direito na classe `App` (pacote `controller`) e escolher **Run JavaFX Application**.
+2. Dar duplo clique no pacote `controller` para abri-lo. Na raiz só aparecem as pastas `controller` e `model`; o **Compilar** compila apenas as classes do pacote aberto, então na raiz ele não faz nada.
+3. Na janela do pacote `controller`, clicar em **Compilar** (as classes de `model` usadas também são compiladas). Sempre recompile depois de atualizar o código; sem isso o BlueJ roda as classes antigas.
+4. Clicar com o botão direito na classe `App` e escolher **Run JavaFX Application**.
 
 Na primeira execução é criado o arquivo `hospital.db` (ignorado pelo Git) e um usuário da diretoria:
 
