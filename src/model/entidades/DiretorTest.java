@@ -149,4 +149,13 @@ public class DiretorTest {
         assertTrue(d.verificarSenha("senhaForte2026"));
         assertFalse(d.verificarSenha("errada"));
     }
+
+    @Test
+    public void deveGuardarCargoEValidar() {
+        Diretor d = new Diretor();
+        d.setCargo("  Diretor Clínico ");
+        assertEquals("Diretor Clínico", d.getCargo());
+        assertThrows(IllegalArgumentException.class, () -> d.setCargo(null));
+        assertThrows(IllegalArgumentException.class, () -> d.setCargo("  "));
+    }
 }

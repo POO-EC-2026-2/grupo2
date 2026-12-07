@@ -105,4 +105,26 @@ public class PacienteTest {
         assertEquals("Ana Paula Souza", p.getnome());
         assertEquals("15/08/1998", p.printBirthday());
     }
+
+    @Test
+    public void deveGuardarDadosClinicosEValidarDatas() {
+        Paciente p = new Paciente();
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, -10);
+        java.util.Date admissao = c.getTime();
+        c.add(Calendar.DAY_OF_MONTH, 20);
+        java.util.Date retorno = c.getTime();
+
+        p.setEnfermidade("  Diabetes  ");
+        p.setAdmissao(admissao);
+        p.setRetorno(retorno);
+        assertEquals("Diabetes", p.getEnfermidade());
+        assertEquals(admissao, p.getAdmissao());
+        assertEquals(retorno, p.getRetorno());
+
+        assertThrows(IllegalArgumentException.class, () -> p.setAdmissao(retorno));
+        c.add(Calendar.DAY_OF_MONTH, -30);
+        java.util.Date antes = c.getTime();
+        assertThrows(IllegalArgumentException.class, () -> p.setRetorno(antes));
+    }
 }
