@@ -1,5 +1,4 @@
 package Model.Entities;
-
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import com.j256.ormlite.table.DatabaseTable;

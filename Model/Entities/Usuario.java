@@ -32,7 +32,7 @@ public abstract class Usuario
     protected String senha;
     
     protected int idadeMinima() { 
-        return 0; 
+        return 0; //padrão: sem idade mínima
     }   
 
     public int getId() { 
@@ -45,22 +45,39 @@ public abstract class Usuario
         return nome; 
     }
         
-    public void setnome(String nome) { 
-        this.nome = nome;
-    }
-
-    public String getCPF() { 
-        return CPF;
-    }
-    public void setCPF(String cpf) { 
-        this.CPF = cpf;
+     public void setnome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nome é obrigatório.");
+        }
+        String n = nome.trim().replaceAll("\\s+", " ");
+        if (!n.matches("[\\p{L}' -]+")) {
+            throw new IllegalArgumentException("Nome deve conter apenas letras.");
+        }
+        if (n.replaceAll("[^\\p{L}]", "").length() < 3) {
+            throw new IllegalArgumentException("Nome muito curto.");
+        }
+        this.nome = n;
     }
 
     public Date getBirthday() { 
         return birthday;
     }
-    public void setBirthday(Date birthday) { 
-        this.birthday = birthday; 
+        public void setBirthday(Date birthday) {
+        if (birthday == null) {
+            throw new IllegalArgumentException("Data de nascimento é obrigatória.");
+        }
+        LocalDate nasc = birthday.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        if (nasc.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Data de nascimento não pode estar no futuro.");
+        }
+        int idade = Period.between(nasc, LocalDate.now()).getYears();
+        if (idade > 130) { //evita idades absurdas que não existem na humanidad
+            throw new IllegalArgumentException("Data de nascimento inválida.");
+        }
+        if (idade < idadeMinima()) {
+            throw new IllegalArgumentException("Idade mínima para este perfil: " + idadeMinima() + " anos.");
+        }
+        this.birthday = birthday;
     }
 
     public int getIdade() {
@@ -94,6 +111,41 @@ public abstract class Usuario
     
     
     
+        /** Tira pontos e traço e confere os dígitos verificadores. Devolve só os 11 números. */
+    public static String normalizarCPF(String cpf) {
+        if (cpf == null) {
+            throw new IllegalArgumentException("CPF é obrigatório.");
+        }
+        String d = cpf.replaceAll("[^0-9]", "");      // mantém só os números
+        if (d.length() != 11) {
+            throw new IllegalArgumentException("CPF deve ter 11 dígitos.");
+        }
+        if (d.chars().distinct().count() == 1) {        // não pode haver todos os dígitos iguais
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+        for (int pos = 9; pos <= 10; pos++) {           // pos 9 = 1º dígito verificador, pos 10 = 2º
+            int soma = 0;
+            for (int i = 0; i < pos; i++) {
+                soma += (d.charAt(i) - '0') * (pos + 1 - i);
+            }
+            int dv = (soma * 10) % 11;
+            if (dv == 10) {
+                dv = 0;
+            }
+            if (dv != d.charAt(pos) - '0') {
+                throw new IllegalArgumentException("CPF inválido.");
+            }
+        }
+        return d;
+    }
     
+        public String getCPF() {
+        return CPF;
+    }
 
+    public void setCPF(String cpf) {
+        this.CPF = normalizarCPF(cpf);
+    }
+
+   
 }
