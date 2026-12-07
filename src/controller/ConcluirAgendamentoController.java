@@ -31,13 +31,17 @@ public class ConcluirAgendamentoController extends DadosPacienteController
     @FXML private ListView<LocalDateTime> listaHorarios;
     @FXML private TextField campoData;
 
+    public ConcluirAgendamentoController(Contexto ctx) {
+        super(ctx);
+    }
+
     @Override
     @FXML
     public void initialize() {
         super.initialize();
-        Medico m = App.medicoSelecionado;
+        Medico m = sessao().getMedicoSelecionado();
         if (m == null) return;
-        labelUnidade.setText(App.UNIDADE);
+        labelUnidade.setText(Contexto.UNIDADE);
         labelMedico.setText(m.getnome());
         labelEspecialidade.setText(m.getEspecialidade());
 
@@ -45,13 +49,13 @@ public class ConcluirAgendamentoController extends DadosPacienteController
             @Override
             protected void updateItem(LocalDateTime dh, boolean vazio) {
                 super.updateItem(dh, vazio);
-                setText(vazio || dh == null ? null : App.formatar(dh) + "  ("
+                setText(vazio || dh == null ? null : Formato.dataHora(dh) + "  ("
                         + dh.getDayOfWeek().getDisplayName(TextStyle.FULL, new Locale("pt", "BR")) + ")");
             }
         });
         listaHorarios.setPlaceholder(new Label("Nenhum horário livre nos próximos " + DIAS + " dias."));
         listaHorarios.getSelectionModel().selectedItemProperty().addListener((obs, antigo, novo) -> {
-            if (novo != null) campoData.setText(App.formatar(novo));
+            if (novo != null) campoData.setText(Formato.dataHora(novo));
         });
         carregarHorarios();
     }
@@ -59,7 +63,7 @@ public class ConcluirAgendamentoController extends DadosPacienteController
     private void carregarHorarios() {
         LocalDate hoje = LocalDate.now();
         Map<LocalDate, List<LocalTime>> livres =
-                App.agendamento.listarHorariosDisponiveis(App.medicoSelecionado.getId(), hoje, hoje.plusDays(DIAS));
+                ctx.agendamento().listarHorariosDisponiveis(sessao().getMedicoSelecionado().getId(), hoje, hoje.plusDays(DIAS));
         List<LocalDateTime> itens = new ArrayList<>();
         for (Map.Entry<LocalDate, List<LocalTime>> dia : livres.entrySet())
             for (LocalTime hora : dia.getValue())
@@ -69,20 +73,20 @@ public class ConcluirAgendamentoController extends DadosPacienteController
 
     @FXML
     private void agendar() {
-        if (App.medicoSelecionado == null || App.pacienteLogado == null) return;
+        if (sessao().getMedicoSelecionado() == null || sessao().getPacienteLogado() == null) return;
         LocalDateTime dataHora;
         try {
             dataHora = LocalDateTime.parse(campoData.getText().trim(), ENTRADA);
         } catch (DateTimeParseException e) {
-            App.erro("Escolha um horário na lista ou digite no formato dd/mm/aaaa hh:mm.");
+            navegador().erro("Escolha um horário na lista ou digite no formato dd/mm/aaaa hh:mm.");
             return;
         }
-        int medicoId = App.medicoSelecionado.getId(), pacienteId = App.pacienteLogado.getId();
-        boolean agendou = PreConsultaDialog.abrir("Pré-consulta - " + App.formatar(dataHora), null, f ->
-                App.consultaSelecionada = App.agendamento.agendarComPreConsulta(
-                        medicoId, pacienteId, dataHora, f[0], f[1], f[2], f[3], f[4]));
+        int medicoId = sessao().getMedicoSelecionado().getId(), pacienteId = sessao().getPacienteLogado().getId();
+        boolean agendou = PreConsultaDialog.abrir(navegador(), "Pré-consulta - " + Formato.dataHora(dataHora), null, f ->
+                sessao().setConsultaSelecionada(ctx.agendamento().agendarComPreConsulta(
+                        medicoId, pacienteId, dataHora, f[0], f[1], f[2], f[3], f[4])));
         if (agendou)
-            App.trocarTela("PACIENTE/consultaagendada PACIENTE.fxml");
+            navegador().trocarTela("PACIENTE/consultaagendada PACIENTE.fxml");
         else
             carregarHorarios();
     }
@@ -90,6 +94,6 @@ public class ConcluirAgendamentoController extends DadosPacienteController
     @Override
     @FXML
     protected void voltar() {
-        App.trocarTela("PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml");
+        navegador().trocarTela("PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml");
     }
 }

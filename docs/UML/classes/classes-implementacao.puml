@@ -199,31 +199,64 @@ package "Persistencia & Repositorios" {
 }
 
 package "View / Controllers (JavaFX)" {
+  interface Navegador {
+    + trocarTela(caminho: String): void
+    + sair(): void
+    + erro(mensagem: String): void
+    + info(mensagem: String): void
+    + confirmar(mensagem: String): boolean
+    + getPalco(): Window
+  }
+
   class App {
-    + {static} UNIDADE: String
-    + {static} FORMATO_DATA_HORA: DateTimeFormatter
     + {static} CPF_DIRETORIA_PADRAO: String
     + {static} SENHA_DIRETORIA_PADRAO: String
-    + {static} pacientes: PacienteRepository
-    + {static} medicos: MedicoRepository
-    + {static} diretores: DiretorRepository
-    + {static} agendamento: AgendamentoService
-    + {static} pacienteLogado: Paciente
-    + {static} medicoLogado: Medico
-    + {static} diretorLogado: Diretor
-    + {static} medicoSelecionado: Medico
-    + {static} consultaSelecionada: Consulta
+    - palco: Stage
+    - database: Database
+    - contexto: Contexto
     + start(stage: Stage): void
     + stop(): void
-    + {static} trocarTela(caminho: String): void
-    + {static} sair(): void
-    + {static} formatar(dataHora: LocalDateTime): String
-    + {static} medico(id: int): Medico
-    + {static} erro(mensagem: String): void
-    + {static} info(mensagem: String): void
-    + {static} confirmar(mensagem: String): boolean
-    + {static} getPalco(): Stage
+    + trocarTela(caminho: String): void
+    + sair(): void
+    + erro(mensagem: String): void
+    + info(mensagem: String): void
+    + confirmar(mensagem: String): boolean
+    + getPalco(): Window
+    - criarController(tipo: Class<?>): Object
     + {static} main(args: String[]): void
+  }
+
+  class Contexto {
+    + {static} UNIDADE: String
+    + Contexto(database: Database, navegador: Navegador)
+    + pacientes(): PacienteRepository
+    + medicos(): MedicoRepository
+    + diretores(): DiretorRepository
+    + agendamento(): AgendamentoService
+    + sessao(): Sessao
+    + navegador(): Navegador
+    + medico(id: int): Medico
+  }
+
+  class Sessao {
+    - pacienteLogado: Paciente
+    - medicoLogado: Medico
+    - diretorLogado: Diretor
+    - medicoSelecionado: Medico
+    - consultaSelecionada: Consulta
+    + limpar(): void
+  }
+
+  abstract class ControladorBase {
+    # ctx: Contexto
+    # ControladorBase(ctx: Contexto)
+    # sessao(): Sessao
+    # navegador(): Navegador
+  }
+
+  class Formato {
+    + {static} DATA_HORA: DateTimeFormatter
+    + {static} dataHora(dataHora: LocalDateTime): String
   }
 
   abstract class LoginController {
@@ -359,25 +392,30 @@ ConsultaAgendadaController <|-- VerificarConsultaController
 ConsultasPacienteController <|-- ConsultasAgendadasController
 ConsultasPacienteController <|-- ConsultasAntigasController
 
-App *-- PacienteRepository
-App *-- MedicoRepository
-App *-- DiretorRepository
-App *-- AgendamentoService
-App ..> PaginaInicialController
-App ..> LoginController
-App ..> PacienteHomeController
-App ..> MedicoHomeController
-App ..> DiretoriaHomeController
-App ..> DadosPacienteController
-App ..> ConsultaAgendadaController
-App ..> ConsultasPacienteController
-App ..> EmConstrucaoController
-App ..> CadastroDialog
-App ..> PreConsultaDialog
+Navegador <|.. App
+App *-- Contexto
+Contexto *-- PacienteRepository
+Contexto *-- MedicoRepository
+Contexto *-- DiretorRepository
+Contexto *-- AgendamentoService
+Contexto *-- Sessao
+Contexto o-- Navegador
+ControladorBase --> Contexto
+ControladorBase <|-- PaginaInicialController
+ControladorBase <|-- LoginController
+ControladorBase <|-- PacienteHomeController
+ControladorBase <|-- MedicoHomeController
+ControladorBase <|-- DiretoriaHomeController
+ControladorBase <|-- DadosPacienteController
+ControladorBase <|-- ConsultaAgendadaController
+ControladorBase <|-- ConsultasPacienteController
+ControladorBase <|-- EmConstrucaoController
+CadastroDialog ..> Contexto
+PreConsultaDialog ..> Navegador
 
 ' Organiza View/Controllers em duas faixas para nao alargar demais a imagem
-App -[hidden]-> PaginaInicialController
-App -[hidden]-> EmConstrucaoController
+ControladorBase -[hidden]-> PaginaInicialController
+ControladorBase -[hidden]-> EmConstrucaoController
 PaginaInicialController -[hidden]-> LoginController
 PacienteHomeController -[hidden]-> DadosPacienteController
 MedicoHomeController -[hidden]-> ConsultaAgendadaController

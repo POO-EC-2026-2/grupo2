@@ -10,7 +10,7 @@ import java.util.Date;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 
-public class DadosPacienteController
+public class DadosPacienteController extends ControladorBase
 {
     private static final DateTimeFormatter DATA =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
@@ -21,6 +21,10 @@ public class DadosPacienteController
     @FXML protected TextField campoNascimento;
     @FXML protected TextField campoIdade;
 
+    public DadosPacienteController(Contexto ctx) {
+        super(ctx);
+    }
+
     @FXML
     public void initialize() {
         preencherDados();
@@ -28,7 +32,7 @@ public class DadosPacienteController
     }
 
     private void preencherDados() {
-        Paciente p = App.pacienteLogado;
+        Paciente p = sessao().getPacienteLogado();
         if (p == null) return;
         campoNome.setText(texto(p.getnome()));
         campoCPF.setText(formatarCPF(p.getCPF()));
@@ -53,7 +57,7 @@ public class DadosPacienteController
 
     @FXML
     protected void salvar() {
-        Paciente p = App.pacienteLogado;
+        Paciente p = sessao().getPacienteLogado();
         if (p == null) return;
         try {
             Date nascimento;
@@ -71,14 +75,14 @@ public class DadosPacienteController
             p.setnome(campoNome.getText());
             p.setsexo(campoSexo.getText());
             p.setBirthday(nascimento);
-            App.pacientes.update(p);
-            App.info("Dados atualizados.");
+            ctx.pacientes().update(p);
+            navegador().info("Dados atualizados.");
         } catch (IllegalArgumentException e) {
-            App.erro(e.getMessage());
+            navegador().erro(e.getMessage());
             return;
         } catch (RuntimeException e) {
-            App.erro("Erro ao salvar: " + e.getMessage());
-            App.pacienteLogado = App.pacientes.loadFromId(p.getId());
+            navegador().erro("Erro ao salvar: " + e.getMessage());
+            sessao().setPacienteLogado(ctx.pacientes().loadFromId(p.getId()));
         }
         preencherDados();
         editar(false);
@@ -86,7 +90,7 @@ public class DadosPacienteController
 
     @FXML
     protected void voltar() {
-        App.trocarTela("PACIENTE/paginainicial PACIENTE.fxml");
+        navegador().trocarTela("PACIENTE/paginainicial PACIENTE.fxml");
     }
 
     private static String texto(String s) { return s == null ? "" : s; }

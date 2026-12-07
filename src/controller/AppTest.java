@@ -12,28 +12,22 @@ import java.time.LocalDateTime;
 import java.util.Calendar;
 
 public class AppTest {
+    private Contexto ctx;
     private Database database;
 
     @BeforeEach
     public void setUp() {
         database = new Database(":memory:");
-        App.pacientes = new PacienteRepository(database);
-        App.medicos = new MedicoRepository(database);
-        App.diretores = new DiretorRepository(database);
-        App.agendamento = new AgendamentoService(database);
+        ctx = new Contexto(database, new NavegadorDeTeste());
     }
 
     @AfterEach
     public void tearDown() {
-        App.pacienteLogado = null;
-        App.medicoLogado = null;
-        App.diretorLogado = null;
-        App.medicoSelecionado = null;
-        App.consultaSelecionada = null;
-        App.pacientes = null;
-        App.medicos = null;
-        App.diretores = null;
-        App.agendamento = null;
+        ctx.sessao().setPacienteLogado(null);
+        ctx.sessao().setMedicoLogado(null);
+        ctx.sessao().setDiretorLogado(null);
+        ctx.sessao().setMedicoSelecionado(null);
+        ctx.sessao().setConsultaSelecionada(null);
         database.close();
     }
 
@@ -41,45 +35,45 @@ public class AppTest {
     public void ct209_deveFormatarDataHoraComZerosAEsquerdaEmDiasMesesHorasEMinutos() {
         LocalDateTime dt = LocalDateTime.of(2026, 4, 7, 8, 5);
 
-        assertEquals("07/04/2026 08:05", App.formatar(dt),
-                "App.formatar deve preencher com zero à esquerda dias, meses, horas e minutos menores que 10.");
+        assertEquals("07/04/2026 08:05", Formato.dataHora(dt),
+                "Formato.dataHora deve preencher com zero à esquerda dias, meses, horas e minutos menores que 10.");
     }
 
     @Test
     public void ct210_deveFormatarDataHoraNoUltimoMinutoDoAnoCorretamente() {
         LocalDateTime dt = LocalDateTime.of(2026, 12, 31, 23, 59);
 
-        assertEquals("31/12/2026 23:59", App.formatar(dt),
-                "App.formatar deve formatar corretamente o último minuto do ano (31/12/2026 23:59).");
+        assertEquals("31/12/2026 23:59", Formato.dataHora(dt),
+                "Formato.dataHora deve formatar corretamente o último minuto do ano (31/12/2026 23:59).");
     }
 
     @Test
     public void ct211_deveFormatarDataHoraNaMeiaNoiteDoPrimeiroDiaDoAno() {
         LocalDateTime dt = LocalDateTime.of(2027, 1, 1, 0, 0);
 
-        assertEquals("01/01/2027 00:00", App.formatar(dt),
-                "App.formatar deve formatar meia-noite como 00:00.");
+        assertEquals("01/01/2027 00:00", Formato.dataHora(dt),
+                "Formato.dataHora deve formatar meia-noite como 00:00.");
     }
 
     @Test
     public void ct212_deveRetornarStringVaziaQuandoDataHoraForNulaEmFormatar() {
-        assertDoesNotThrow(() -> App.formatar(null),
-                "App.formatar(null) não pode lançar NullPointerException.");
-        assertEquals("", App.formatar(null),
-                "App.formatar(null) deve retornar string vazia.");
+        assertDoesNotThrow(() -> Formato.dataHora(null),
+                "Formato.dataHora(null) não pode lançar NullPointerException.");
+        assertEquals("", Formato.dataHora(null),
+                "Formato.dataHora(null) deve retornar string vazia.");
     }
 
     @Test
     public void ct213_deveRetornarNullAoBuscarMedicoPorIdNegativoOuZero() {
-        assertNull(App.medico(-99999), "ID negativo extremo deve retornar null.");
-        assertNull(App.medico(-1), "ID -1 deve retornar null.");
-        assertNull(App.medico(0), "ID 0 deve retornar null.");
+        assertNull(ctx.medico(-99999), "ID negativo extremo deve retornar null.");
+        assertNull(ctx.medico(-1), "ID -1 deve retornar null.");
+        assertNull(ctx.medico(0), "ID 0 deve retornar null.");
     }
 
     @Test
     public void ct214_deveRetornarNullAoBuscarMedicoPorIdInexistenteNoBanco() {
-        assertNull(App.medico(1), "ID 1 em banco vazio deve retornar null.");
-        assertNull(App.medico(99999), "ID inexistente deve retornar null.");
+        assertNull(ctx.medico(1), "ID 1 em banco vazio deve retornar null.");
+        assertNull(ctx.medico(99999), "ID inexistente deve retornar null.");
     }
 
     @Test
@@ -95,9 +89,9 @@ public class AppTest {
         m.setCRM("77889");
         m.setufcrm("GO");
         m.setEspecialidade("Dermatologia");
-        App.medicos.create(m);
+        ctx.medicos().create(m);
 
-        Medico encontrado = App.medico(m.getId());
+        Medico encontrado = ctx.medico(m.getId());
         assertNotNull(encontrado, "Deve localizar o médico cadastrado pelo seu ID.");
         assertEquals("Dra. Beatriz Nogueira", encontrado.getnome());
         assertEquals("Dermatologia", encontrado.getEspecialidade());
@@ -105,9 +99,9 @@ public class AppTest {
 
     @Test
     public void ct216_deveManterConstanteDaUnidadeHospitalarPreenchida() {
-        assertNotNull(App.UNIDADE, "O nome da unidade hospitalar não pode ser nulo.");
-        assertFalse(App.UNIDADE.isBlank(), "O nome da unidade hospitalar não pode ser em branco.");
-        assertEquals("Hospital Grupo 2", App.UNIDADE);
+        assertNotNull(Contexto.UNIDADE, "O nome da unidade hospitalar não pode ser nulo.");
+        assertFalse(Contexto.UNIDADE.isBlank(), "O nome da unidade hospitalar não pode ser em branco.");
+        assertEquals("Hospital Grupo 2", Contexto.UNIDADE);
     }
 
     @Test
@@ -128,25 +122,45 @@ public class AppTest {
         d.setnome("Diretor Sessão");
         Consulta c = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
 
-        App.pacienteLogado = p;
-        App.medicoLogado = m;
-        App.diretorLogado = d;
-        App.medicoSelecionado = m;
-        App.consultaSelecionada = c;
+        ctx.sessao().setPacienteLogado(p);
+        ctx.sessao().setMedicoLogado(m);
+        ctx.sessao().setDiretorLogado(d);
+        ctx.sessao().setMedicoSelecionado(m);
+        ctx.sessao().setConsultaSelecionada(c);
 
-        assertSame(p, App.pacienteLogado);
-        assertSame(m, App.medicoLogado);
-        assertSame(d, App.diretorLogado);
-        assertSame(m, App.medicoSelecionado);
-        assertSame(c, App.consultaSelecionada);
+        assertSame(p, ctx.sessao().getPacienteLogado());
+        assertSame(m, ctx.sessao().getMedicoLogado());
+        assertSame(d, ctx.sessao().getDiretorLogado());
+        assertSame(m, ctx.sessao().getMedicoSelecionado());
+        assertSame(c, ctx.sessao().getConsultaSelecionada());
     }
 
     @Test
-    public void ct219_FALHA_appMedicoEstouraNullPointerQuandoRepositorioMedicosForNulo() {
-        App.medicos = null;
+    public void ct219_contextoDeveExigirBancoENavegador() {
+        assertThrows(IllegalArgumentException.class, () -> new Contexto(null, new NavegadorDeTeste()));
+        assertThrows(IllegalArgumentException.class, () -> new Contexto(database, null));
+    }
 
-        assertNull(App.medico(1),
-                "FALHA ENCONTRADA: App.medico(1) estoura NullPointerException quando App.medicos não está inicializado.");
+    @Test
+    public void deveLimparTodaASessao() {
+        ctx.sessao().setPacienteLogado(new Paciente());
+        ctx.sessao().setMedicoSelecionado(new Medico());
+        ctx.sessao().setConsultaSelecionada(new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30));
+
+        ctx.sessao().limpar();
+
+        assertNull(ctx.sessao().getPacienteLogado());
+        assertNull(ctx.sessao().getMedicoSelecionado());
+        assertNull(ctx.sessao().getConsultaSelecionada());
+    }
+
+    @Test
+    public void deveCriarDiretoriaPadraoApenasUmaVez() {
+        App.criarDiretoriaPadrao(ctx.diretores());
+        App.criarDiretoriaPadrao(ctx.diretores());
+
+        assertEquals(1, ctx.diretores().count());
+        assertNotNull(ctx.diretores().loadByCPF(App.CPF_DIRETORIA_PADRAO));
     }
 
     @Test
@@ -157,7 +171,30 @@ public class AppTest {
 
     @Test
     public void ct221_FALHA_getPalcoRetornaNullSemInicializacaoDeInterfaceMasNaoLancaAvisoControlado() {
-        assertNull(App.getPalco(),
+        assertNull(ctx.navegador().getPalco(),
                 "Antes do start() do JavaFX, getPalco() retorna null.");
+    }
+
+    @Test
+    public void todoControllerDasTelasDeveTerConstrutorComContexto() throws Exception {
+        String[] telas = {
+            "paginainicial.fxml", "loginPACIENTE.fxml", "loginMÉDICO.fxml", "loginDIRETORIA.fxml",
+            "paginicial MÉDICO.fxml", "pginicial DIRETORIA.fxml",
+            "PACIENTE/paginainicial PACIENTE.fxml", "PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml",
+            "PACIENTE/concluiragendamento PACIENTE.fxml", "PACIENTE/consultaagendada PACIENTE.fxml",
+            "PACIENTE/verconsultasagendadas PACIENTE.fxml", "PACIENTE/verconsultasantigas PACIENTE.fxml",
+            "PACIENTE/verificarconsultaagendada(ou cancelar ) PACIENTE.fxml", "PACIENTE/paginagendamento PACIENTE.fxml",
+            "PACIENTE/filaespera PACIENTE.fxml", "PACIENTE/leitos PACIENTE.fxml"
+        };
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile("fx:controller=\"([A-Za-z0-9_.]+)\"");
+        for (String tela : telas) {
+            java.io.InputStream in = App.class.getResourceAsStream("/view/" + tela);
+            assertNotNull(in, "Tela não encontrada: " + tela);
+            String xml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            java.util.regex.Matcher m = p.matcher(xml);
+            assertTrue(m.find(), "Tela sem fx:controller: " + tela);
+            Class<?> tipo = Class.forName(m.group(1));
+            assertNotNull(tipo.getConstructor(Contexto.class).newInstance(ctx), tela);
+        }
     }
 }

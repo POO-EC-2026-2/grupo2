@@ -21,7 +21,8 @@ public class CadastroDialog
     public static final String PACIENTE = "Paciente";
     public static final String MEDICO = "Médico";
 
-    public static Optional<Usuario> abrir(String tipoFixo) {
+    public static Optional<Usuario> abrir(Contexto ctx, String tipoFixo) {
+        if (ctx == null) throw new IllegalArgumentException("Contexto é obrigatório");
         ComboBox<String> tipo = new ComboBox<>(FXCollections.observableArrayList(PACIENTE, MEDICO));
         tipo.setValue(tipoFixo == null ? PACIENTE : tipoFixo);
         tipo.setDisable(tipoFixo != null);
@@ -63,7 +64,7 @@ public class CadastroDialog
         ajustar.run();
 
         Dialog<ButtonType> dialogo = new Dialog<>();
-        dialogo.initOwner(App.getPalco());
+        dialogo.initOwner(ctx.navegador().getPalco());
         dialogo.setTitle(tipoFixo == null ? "Cadastro geral" : "Criar conta - " + tipoFixo);
         dialogo.getDialogPane().setContent(form);
         dialogo.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
@@ -89,13 +90,13 @@ public class CadastroDialog
                     m.setCRM(crm.getText());
                     m.setufcrm(uf.getValue());
                     m.setEspecialidade(especialidade.getText());
-                    App.medicos.create(m);
+                    ctx.medicos().create(m);
                 } else {
-                    App.pacientes.create((Paciente) u);
+                    ctx.pacientes().create((Paciente) u);
                 }
                 criado[0] = u;
             } catch (RuntimeException ex) {
-                App.erro(ex.getMessage() != null ? ex.getMessage() : ex.toString());
+                ctx.navegador().erro(ex.getMessage() != null ? ex.getMessage() : ex.toString());
                 e.consume();
             }
         });

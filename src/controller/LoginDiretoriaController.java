@@ -3,12 +3,16 @@ package controller;
 import model.entidades.*;
 public class LoginDiretoriaController extends LoginController
 {
+    public LoginDiretoriaController(Contexto ctx) {
+        super(ctx);
+    }
+
     @Override
-    protected Usuario buscar(String cpf) { return App.diretores.loadByCPF(cpf); }
+    protected Usuario buscar(String cpf) { return ctx.diretores().loadByCPF(cpf); }
 
     @Override
     protected void abrirInicio(Usuario usuario) {
-        App.diretorLogado = (Diretor) usuario;
-        App.trocarTela("pginicial DIRETORIA.fxml");
+        sessao().setDiretorLogado((Diretor) usuario);
+        navegador().trocarTela("pginicial DIRETORIA.fxml");
     }
 }

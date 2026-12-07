@@ -1,5 +1,6 @@
 package controller;
 
+import model.persistencia.*;
 import model.entidades.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,18 +12,21 @@ import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 
 public class VerificarConsultaControllerTest {
+    private Database database;
+    private Contexto ctx;
     private VerificarConsultaController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new VerificarConsultaController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new VerificarConsultaController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.consultaSelecionada = null;
-        App.agendamento = null;
-        App.medicos = null;
+        database.close();
+        ctx.sessao().setConsultaSelecionada(null);
     }
 
     @Test
@@ -49,7 +53,7 @@ public class VerificarConsultaControllerTest {
 
     @Test
     public void ct277_FALHA_BACKEND_preFormularioEstouraNullPointerQuandoConsultaSelecionadaForNula() {
-        App.consultaSelecionada = null;
+        ctx.sessao().setConsultaSelecionada(null);
 
         assertThrows(IllegalStateException.class, () -> {
             Method preForm = VerificarConsultaController.class.getDeclaredMethod("preFormulario");
@@ -60,12 +64,12 @@ public class VerificarConsultaControllerTest {
                 if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
                 throw e;
             }
-        }, "BUG BACKEND: preFormulario() deveria lançar IllegalStateException quando App.consultaSelecionada for null.");
+        }, "BUG BACKEND: preFormulario() deveria lançar IllegalStateException quando ctx.sessao().getConsultaSelecionada() for null.");
     }
 
     @Test
     public void ct278_FALHA_BACKEND_cancelarConsultaNaoValidaConsultaNulaAntesDeExibirConfirmacao() {
-        App.consultaSelecionada = null;
+        ctx.sessao().setConsultaSelecionada(null);
 
         assertThrows(IllegalStateException.class, () -> {
             Method cancelar = VerificarConsultaController.class.getDeclaredMethod("cancelarConsulta");
@@ -83,7 +87,7 @@ public class VerificarConsultaControllerTest {
     public void ct279_FALHA_BACKEND_cancelarConsultaPermiteTentarCancelarConsultaJaCanceladaNaTela() {
         Consulta cancelada = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
         cancelada.cancelar();
-        App.consultaSelecionada = cancelada;
+        ctx.sessao().setConsultaSelecionada(cancelada);
 
         assertThrows(IllegalStateException.class, () -> {
             Method cancelar = VerificarConsultaController.class.getDeclaredMethod("cancelarConsulta");

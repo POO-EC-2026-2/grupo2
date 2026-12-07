@@ -2,19 +2,23 @@ package controller;
 
 import javafx.fxml.FXML;
 
-public class PacienteHomeController
+public class PacienteHomeController extends ControladorBase
 {
-    @FXML
-    private void agendarConsulta() {
-        App.trocarTela("PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml");
+    public PacienteHomeController(Contexto ctx) {
+        super(ctx);
     }
 
     @FXML
-    private void consultasAgendadas() { App.trocarTela("PACIENTE/verconsultasagendadas PACIENTE.fxml"); }
+    private void agendarConsulta() {
+        navegador().trocarTela("PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml");
+    }
 
     @FXML
-    private void consultasAnteriores() { App.trocarTela("PACIENTE/verconsultasantigas PACIENTE.fxml"); }
+    private void consultasAgendadas() { navegador().trocarTela("PACIENTE/verconsultasagendadas PACIENTE.fxml"); }
 
     @FXML
-    private void voltar() { App.sair(); }
+    private void consultasAnteriores() { navegador().trocarTela("PACIENTE/verconsultasantigas PACIENTE.fxml"); }
+
+    @FXML
+    private void voltar() { navegador().sair(); }
 }

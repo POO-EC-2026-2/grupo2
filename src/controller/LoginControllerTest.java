@@ -1,15 +1,23 @@
 package controller;
 
+import model.persistencia.*;
 import model.entidades.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class LoginControllerTest {
+    private Database database;
+    private Contexto ctx;
     private static class LoginControllerConcreto extends LoginController {
         private Usuario usuarioSimulado;
         private Usuario usuarioLogadoNoInicio;
+
+        LoginControllerConcreto(Contexto ctx) {
+            super(ctx);
+        }
 
         @Override
         protected Usuario buscar(String cpf) {
@@ -26,7 +34,14 @@ public class LoginControllerTest {
 
     @BeforeEach
     public void setUp() {
-        controller = new LoginControllerConcreto();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new LoginControllerConcreto(ctx);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
     }
 
     @Test

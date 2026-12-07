@@ -4,9 +4,12 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 
-public class EmConstrucaoController
+public class EmConstrucaoController extends ControladorBase
 {
     @FXML private TableView<Object> tabela;
+    public EmConstrucaoController(Contexto ctx) {
+        super(ctx);
+    }
 
     @FXML
     public void initialize() {
@@ -15,6 +18,6 @@ public class EmConstrucaoController
 
     @FXML
     private void voltar() {
-        App.trocarTela("PACIENTE/paginainicial PACIENTE.fxml");
+        navegador().trocarTela("PACIENTE/paginainicial PACIENTE.fxml");
     }
 }

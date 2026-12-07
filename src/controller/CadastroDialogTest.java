@@ -1,13 +1,29 @@
 package controller;
 
+import model.persistencia.*;
 import model.entidades.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Method;
 import java.util.Optional;
 
 public class CadastroDialogTest {
+    private Database database;
+    private Contexto ctx;
+
+    @BeforeEach
+    public void setUp() {
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+    }
+
+    @AfterEach
+    public void tearDown() {
+        database.close();
+    }
     @Test
     public void ct286_deveInstanciarCadastroDialogSemErro() {
         CadastroDialog dialog = new CadastroDialog();
@@ -26,7 +42,7 @@ public class CadastroDialogTest {
 
     @Test
     public void ct288_devePossuirMetodoEstaticoAbrirRetornandoOptionalDeUsuario() throws NoSuchMethodException {
-        Method abrir = CadastroDialog.class.getDeclaredMethod("abrir", String.class);
+        Method abrir = CadastroDialog.class.getDeclaredMethod("abrir", Contexto.class, String.class);
         assertNotNull(abrir, "Deve existir o método estático abrir(String tipoFixo).");
         assertEquals(Optional.class, abrir.getReturnType(),
                 "O método abrir(String) deve retornar Optional<Usuario>.");
@@ -35,24 +51,19 @@ public class CadastroDialogTest {
     @Test
     public void ct289_FALHA_BACKEND_abrirAceitaTipoFixoInvalidoSemValidacaoDeContrato() {
         assertThrows(IllegalArgumentException.class, () -> {
-            CadastroDialog.abrir("TipoInexistente123");
+            CadastroDialog.abrir(ctx, "TipoInexistente123");
         }, "BUG BACKEND: CadastroDialog.abrir() deveria rejeitar tipoFixo diferente de null, PACIENTE ou MEDICO.");
     }
 
     @Test
     public void ct290_FALHA_BACKEND_abrirAceitaTipoFixoEmBrancoSemValidacao() {
         assertThrows(IllegalArgumentException.class, () -> {
-            CadastroDialog.abrir("   ");
+            CadastroDialog.abrir(ctx, "   ");
         }, "BUG BACKEND: CadastroDialog.abrir() deveria lançar IllegalArgumentException para tipoFixo em branco.");
     }
 
     @Test
-    public void ct291_FALHA_BACKEND_abrirTentaCriarComponentesJavaFxMesmoSemRepositoriosInicializados() {
-        App.pacientes = null;
-        App.medicos = null;
-
-        assertThrows(IllegalStateException.class, () -> {
-            CadastroDialog.abrir(CadastroDialog.PACIENTE);
-        }, "BUG BACKEND: CadastroDialog.abrir() deveria validar se os repositórios de banco estão ativos antes de abrir.");
+    public void ct291_abrirDeveExigirContexto() {
+        assertThrows(IllegalArgumentException.class, () -> CadastroDialog.abrir(null, CadastroDialog.PACIENTE));
     }
 }

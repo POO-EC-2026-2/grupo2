@@ -9,20 +9,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class LoginPacienteControllerTest {
+    private Contexto ctx;
     private Database database;
     private LoginPacienteController controller;
 
     @BeforeEach
     public void setUp() {
         database = new Database(":memory:");
-        App.pacientes = new PacienteRepository(database);
-        controller = new LoginPacienteController();
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new LoginPacienteController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.pacientes = null;
-        App.pacienteLogado = null;
+        ctx.sessao().setPacienteLogado(null);
         database.close();
     }
 
@@ -32,7 +32,7 @@ public class LoginPacienteControllerTest {
         p.setnome("Lucas Mendes");
         p.setCPF("52998224725");
         p.setSenha("1234");
-        App.pacientes.create(p);
+        ctx.pacientes().create(p);
 
         assertNotNull(controller.buscar("52998224725"),
                 "Deve localizar paciente pelo CPF sem pontuação.");
@@ -46,5 +46,18 @@ public class LoginPacienteControllerTest {
     public void ct135_devePermitirAutocadastroDePaciente() {
         assertEquals(CadastroDialog.PACIENTE, controller.tipoCadastro(),
                 "A tela de login do paciente deve permitir autocadastro de Paciente.");
+    }
+
+    @Test
+    public void deveGuardarPacienteNaSessaoEAbrirInicioAoEntrar() {
+        NavegadorDeTeste nav = new NavegadorDeTeste();
+        Contexto contexto = new Contexto(database, nav);
+        Paciente p = new Paciente();
+        p.setnome("Lucas Mendes");
+
+        new LoginPacienteController(contexto).abrirInicio(p);
+
+        assertSame(p, contexto.sessao().getPacienteLogado());
+        assertEquals(java.util.List.of("PACIENTE/paginainicial PACIENTE.fxml"), nav.telas);
     }
 }

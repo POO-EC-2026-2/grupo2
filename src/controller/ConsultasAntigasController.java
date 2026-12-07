@@ -5,6 +5,10 @@ import java.time.LocalDateTime;
 
 public class ConsultasAntigasController extends ConsultasPacienteController
 {
+    public ConsultasAntigasController(Contexto ctx) {
+        super(ctx);
+    }
+
     @Override
     protected boolean mostrar(Consulta c, LocalDateTime agora) {
         return !c.isAtiva() || !c.getDataHora().isAfter(agora);

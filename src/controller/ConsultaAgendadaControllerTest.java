@@ -13,18 +13,22 @@ import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 
 public class ConsultaAgendadaControllerTest {
+    private Database database;
+    private Contexto ctx;
     private ConsultaAgendadaController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new ConsultaAgendadaController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new ConsultaAgendadaController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.consultaSelecionada = null;
-        App.medicos = null;
-        App.pacienteLogado = null;
+        database.close();
+        ctx.sessao().setConsultaSelecionada(null);
+        ctx.sessao().setPacienteLogado(null);
     }
 
     @Test
@@ -35,10 +39,10 @@ public class ConsultaAgendadaControllerTest {
 
     @Test
     public void ct334_deveRetornarSemErroQuandoConsultaSelecionadaForNulaEmInitialize() {
-        App.consultaSelecionada = null;
+        ctx.sessao().setConsultaSelecionada(null);
 
         assertDoesNotThrow(() -> controller.initialize(),
-                "Quando App.consultaSelecionada for null, initialize() deve retornar antecipadamente sem NullPointerException.");
+                "Quando ctx.sessao().getConsultaSelecionada() for null, initialize() deve retornar antecipadamente sem NullPointerException.");
     }
 
     @Test
@@ -64,8 +68,7 @@ public class ConsultaAgendadaControllerTest {
     public void ct337_FALHA_BACKEND_initializeEstouraNullPointerQuandoConsultaExisteMasLabelsFxmlSaoNulos() {
         Database db = new Database(":memory:");
         try {
-            App.medicos = new MedicoRepository(db);
-            App.consultaSelecionada = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
+            ctx.sessao().setConsultaSelecionada(new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30));
 
             assertThrows(IllegalStateException.class, () -> controller.initialize(),
                     "BUG BACKEND: initialize() deveria validar componentes FXML antes de invocar setText().");

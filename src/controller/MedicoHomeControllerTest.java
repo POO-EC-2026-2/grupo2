@@ -16,18 +16,18 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public class MedicoHomeControllerTest {
+    private Contexto ctx;
     private Database database;
 
     @BeforeEach
     public void setUp() {
         database = new Database(":memory:");
-        App.agendamento = new AgendamentoService(database);
+        ctx = new Contexto(database, new NavegadorDeTeste());
     }
 
     @AfterEach
     public void tearDown() {
-        App.agendamento = null;
-        App.medicoLogado = null;
+        ctx.sessao().setMedicoLogado(null);
         database.close();
     }
 
@@ -86,14 +86,8 @@ public class MedicoHomeControllerTest {
     }
 
     @Test
-    public void ct225_BUG_BACKEND_proximaConsultaEstouraNullPointerQuandoAgendamentoNaoFoiInicializado() {
-        App.agendamento = null;
-        Medico m = new Medico();
-        m.setId(1);
-
-        assertThrows(IllegalStateException.class, () -> {
-            invocarProximaConsulta(m);
-        }, "BUG BACKEND: proximaConsulta() deveria lançar IllegalStateException se App.agendamento for null.");
+    public void ct225_naoDeveCriarControllerSemContexto() {
+        assertThrows(IllegalArgumentException.class, () -> new MedicoHomeController(null));
     }
 
     @Test

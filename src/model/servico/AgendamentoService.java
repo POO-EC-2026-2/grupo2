@@ -2,6 +2,7 @@ package model.servico;
 
 import model.persistencia.*;
 import model.entidades.*;
+import com.j256.ormlite.misc.TransactionManager;
 import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -14,10 +15,12 @@ import java.util.TreeMap;
 
 public class AgendamentoService
 {
+    private final Database database;
     private final DisponibilidadeRepository disponibilidades;
     private final ConsultaRepository consultas;
 
     public AgendamentoService(Database database) {
+        this.database = database;
         this.disponibilidades = new DisponibilidadeRepository(database);
         this.consultas = new ConsultaRepository(database);
     }
@@ -114,12 +117,18 @@ public class AgendamentoService
 
     public synchronized Consulta agendarComPreConsulta(int medicoId, int pacienteId, LocalDateTime dataHora,
             String sintomas, String inicioSintomas, String medicamentos, String alergias, String observacoes) {
-        new Consulta(1, 1, LocalDateTime.now(), 1)
-                .registrarPreConsulta(sintomas, inicioSintomas, medicamentos, alergias, observacoes);
-        Consulta c = agendar(medicoId, pacienteId, dataHora);
-        c.registrarPreConsulta(sintomas, inicioSintomas, medicamentos, alergias, observacoes);
-        salvar(c);
-        return c;
+        try {
+            return TransactionManager.callInTransaction(database.getConnection(), () -> {
+                Consulta c = agendar(medicoId, pacienteId, dataHora);
+                c.registrarPreConsulta(sintomas, inicioSintomas, medicamentos, alergias, observacoes);
+                consultas.update(c);
+                return c;
+            });
+        } catch (SQLException e) {
+            if (e.getCause() instanceof RuntimeException)
+                throw (RuntimeException) e.getCause();
+            throw new RuntimeException("Erro ao agendar consulta", e);
+        }
     }
 
     public void atualizarPreConsulta(Consulta c, String sintomas, String inicioSintomas,

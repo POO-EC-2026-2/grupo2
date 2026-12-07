@@ -12,18 +12,22 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class SelecionarMedicoControllerTest {
+    private Database database;
+    private Contexto ctx;
     private SelecionarMedicoController controller;
 
     @BeforeEach
     public void setUp() {
-        controller = new SelecionarMedicoController();
+        database = new Database(":memory:");
+        ctx = new Contexto(database, new NavegadorDeTeste());
+        controller = new SelecionarMedicoController(ctx);
     }
 
     @AfterEach
     public void tearDown() {
-        App.medicos = null;
-        App.medicoSelecionado = null;
-        App.pacienteLogado = null;
+        database.close();
+        ctx.sessao().setMedicoSelecionado(null);
+        ctx.sessao().setPacienteLogado(null);
     }
 
     @Test
@@ -56,19 +60,14 @@ public class SelecionarMedicoControllerTest {
     }
 
     @Test
-    public void ct264_FALHA_BACKEND_initializeEstouraNullPointerQuandoRepositorioMedicosForNulo() {
-        App.medicos = null;
-
-        assertThrows(IllegalStateException.class, () -> {
-            controller.initialize();
-        }, "BUG BACKEND: initialize() deveria lançar IllegalStateException se App.medicos for null, mas estoura NullPointerException.");
+    public void ct264_naoDeveCriarControllerSemContexto() {
+        assertThrows(IllegalArgumentException.class, () -> new SelecionarMedicoController(null));
     }
 
     @Test
     public void ct265_FALHA_BACKEND_initializeEstouraNullPointerQuandoListaFxmlNaoForInjetada() {
         Database db = new Database(":memory:");
         try {
-            App.medicos = new MedicoRepository(db);
 
             assertThrows(IllegalStateException.class, () -> {
                 controller.initialize();
