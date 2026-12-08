@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Polygon?>
+<?import javafx.scene.text.Font?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <Label layoutX="24.0" layoutY="14.0" text="Diretoria" textFill="#1e293b">
+         <font>
+            <Font size="36.0" />
+         </font>
+         <graphic>
+            <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
+               <image>
+                  <Image url="@../Logos/logo%20projeto%20POO%20-%20Copiateste.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Label>
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
+      <ListView layoutX="460.0" layoutY="54.0" prefHeight="32.0" prefWidth="233.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Label layoutX="487.0" layoutY="57.0" prefHeight="27.0" prefWidth="179.0" text="Pacientes cadastrados" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TableView layoutX="24.0" layoutY="142.0" prefHeight="365.0" prefWidth="685.0" style="-fx-background-radius: 5; -fx-border-radius: 5;">
+         <columns>
+            <TableColumn prefWidth="99.0" text="Nome" />
+            <TableColumn minWidth="0.0" prefWidth="88.0" text="CPF" />
+            <TableColumn minWidth="0.0" prefWidth="70.0" text="Idade" />
+            <TableColumn prefWidth="48.0" text="Sexo" />
+            <TableColumn minWidth="0.0" prefWidth="258.0" text="Indereço" />
+            <TableColumn prefWidth="121.0" text="Dia de atendimento" />
+         </columns>
+      </TableView>
+      <Label layoutX="68.0" layoutY="124.0" text="Abaixo estão os pacientes já cadastrados:">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
+      <Polygon fill="DODGERBLUE" layoutX="52.0" layoutY="97.0" points="-6.0, 45.0, 8.0, 37.0, -6.0, 30.0" stroke="BLACK" strokeType="INSIDE" />
+      <ListView layoutX="46.0" layoutY="106.0" prefHeight="6.0" prefWidth="626.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+   </children>
+</Pane>

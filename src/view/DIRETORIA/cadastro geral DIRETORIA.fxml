@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <Label layoutX="24.0" layoutY="14.0" text="Diretoria" textFill="#1e293b">
+         <font>
+            <Font size="36.0" />
+         </font>
+         <graphic>
+            <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
+               <image>
+                  <Image url="@../Logos/logo%20projeto%20POO%20-%20Copiateste.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Label>
+      <ListView layoutX="35.0" layoutY="116.0" prefHeight="378.0" prefWidth="648.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
+      <ListView layoutX="479.0" layoutY="44.0" prefHeight="32.0" prefWidth="204.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Label layoutX="523.0" layoutY="47.0" text="Cadastro geral" textFill="#334155">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="74.0" layoutY="139.0" text="Nome:">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextField layoutX="128.0" layoutY="140.0" prefHeight="25.0" prefWidth="538.0" />
+      <Label layoutX="83.0" layoutY="177.0" text="CPF:">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextField layoutX="128.0" layoutY="178.0" prefHeight="25.0" prefWidth="185.0" />
+      <Label layoutX="322.0" layoutY="177.0" text="Data de nascimento:">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextField layoutX="496.0" layoutY="178.0" prefHeight="25.0" prefWidth="170.0" />
+      <Label layoutX="75.0" layoutY="213.0" text="Idade:">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextField layoutX="128.0" layoutY="214.0" prefHeight="25.0" prefWidth="89.0" />
+      <Label layoutX="60.0" layoutY="256.0" text="Endereço:">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <TextArea layoutX="141.0" layoutY="262.0" prefHeight="88.0" prefWidth="470.0" />
+      <Button layoutX="430.0" layoutY="428.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="108.0" style="-fx-background-radius: 35; -fx-border-radius: 35; -fx-background-color: #1e90ff; -fx-border-color: #000000;" text="SALVAR">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Button>
+      <Button layoutX="541.0" layoutY="428.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="108.0" style="-fx-background-radius: 35; -fx-border-radius: 35; -fx-background-color: #319F79; -fx-border-color: #000000;" text="LIMPAR">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Button>
+   </children>
+</Pane>
