@@ -1,0 +1,37 @@
+@startuml
+title Sequencia - Cadastro Geral e Agendamento pela Diretoria (Implementado em Java)
+
+actor Diretor
+participant DiretoriaHomeController
+participant CadastroDialog
+participant PreConsultaDialog
+participant "MedicoRepository / PacienteRepository" as Repo
+participant AgendamentoService
+participant Database
+
+alt UC11 / UC12 - Cadastro Geral (Medico ou Paciente)
+  Diretor -> DiretoriaHomeController : cadastroGeral()
+  DiretoriaHomeController -> CadastroDialog : abrir(null)
+  Diretor -> CadastroDialog : preencher dados e salvar
+  CadastroDialog -> Repo : create(usuario)
+  Repo -> Repo : verificar duplicidade via loadByCPF(cpf)
+  Repo -> Database : INSERT Medico / Paciente
+  Database --> Repo : ok
+  Repo --> DiretoriaHomeController : Optional<Usuario>
+  DiretoriaHomeController --> Diretor : confirmacao (Navegador.info)
+else UC04 (via Diretoria) - Agendar Consulta para Paciente
+  Diretor -> DiretoriaHomeController : agendarConsulta()
+  opt Novo paciente na hora ("Cadastrar paciente")
+    DiretoriaHomeController -> CadastroDialog : abrir(PACIENTE)
+    CadastroDialog -> Repo : create(paciente)
+  end
+  DiretoriaHomeController -> AgendamentoService : listarHorariosDisponiveis(medicoId, de, ate)
+  AgendamentoService --> DiretoriaHomeController : horarios livres
+  DiretoriaHomeController -> PreConsultaDialog : abrir(titulo, null, acao)
+  PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(...)
+  AgendamentoService -> Database : INSERT / UPDATE Consulta
+  Database --> AgendamentoService : ok
+  AgendamentoService --> DiretoriaHomeController : Consulta
+  DiretoriaHomeController --> Diretor : consulta agendada para o paciente
+end
+@enduml

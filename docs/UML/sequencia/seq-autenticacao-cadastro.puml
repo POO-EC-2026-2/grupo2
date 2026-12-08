@@ -1,0 +1,49 @@
+@startuml
+title Sequencia - Autenticacao e Dados Cadastrais (PR #11)
+
+actor "Usuario (Paciente / Medico / Diretor)" as Ator
+participant LoginController
+participant CadastroDialog
+participant "UsuarioRepository<T>" as Repo
+participant Usuario
+participant Database
+participant DadosPacienteController
+participant PacienteRepository
+
+group UC01 - Autenticar ou Criar Conta (Paciente)
+  Ator -> LoginController : entrar() [informa CPF e senha]
+  LoginController -> LoginController : buscar(cpf) [polimorfico]
+  LoginController -> Repo : loadByCPF(cpf)
+  Repo -> Database : queryForEq("CPF", digitos)
+  Database --> Repo : registro encontrado
+  Repo --> LoginController : Usuario (ou null)
+  alt Usuario encontrado e senha valida
+    LoginController -> Usuario : verificarSenha(tentativa)
+    Usuario --> LoginController : true (SHA-256)
+    LoginController -> LoginController : abrirInicio(usuario)
+    LoginController --> Ator : abre tela inicial do perfil
+  else Conta nao encontrada ou senha incorreta
+    LoginController --> Ator : exibe erro de autenticacao
+  end
+
+  opt Autocadastro exclusivo de Paciente ("Criar conta")
+    Ator -> LoginController : criarConta() [tipoCadastro() == PACIENTE]
+    LoginController -> CadastroDialog : abrir(PACIENTE)
+    CadastroDialog -> Repo : create(paciente)
+    Repo -> Database : INSERT Paciente
+    Database --> Repo : ok
+    LoginController -> LoginController : abrirInicio(usuario)
+    LoginController --> Ator : login automatico na tela do paciente
+  end
+end
+
+group UC02 - Consultar e Atualizar Dados do Paciente
+  Ator -> DadosPacienteController : alterar() / salvar() [Nome, Sexo, Nascimento]
+  DadosPacienteController -> Usuario : valida e atualiza (setnome, setsexo, setBirthday)
+  DadosPacienteController -> PacienteRepository : update(paciente)
+  PacienteRepository -> Database : UPDATE Paciente
+  Database --> PacienteRepository : ok
+  PacienteRepository --> DadosPacienteController : salvo
+  DadosPacienteController --> Ator : cadastro atualizado ("Dados atualizados.")
+end
+@enduml

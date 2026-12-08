@@ -1,0 +1,20 @@
+#BlueJ package file
+package.numTargets=3
+target1.height=62
+target1.name=entidades
+target1.type=PackageTarget
+target1.width=100
+target1.x=230
+target1.y=90
+target2.height=62
+target2.name=persistencia
+target2.type=PackageTarget
+target2.width=100
+target2.x=370
+target2.y=90
+target3.height=62
+target3.name=servico
+target3.type=PackageTarget
+target3.width=100
+target3.x=510
+target3.y=90
