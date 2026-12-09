@@ -1,4 +1,4 @@
-# Prosaude
+# Prosaúde
 
 **Projeto:** Sistema Hospitalar para Agendamento de Consultas
 **Disciplina:** Programação Orientada a Objetos — Grupo 2
