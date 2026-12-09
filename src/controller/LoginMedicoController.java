@@ -13,6 +13,6 @@ public class LoginMedicoController extends LoginController
     @Override
     protected void abrirInicio(Usuario usuario) {
         sessao().setMedicoLogado((Medico) usuario);
-        navegador().trocarTela("paginicial MÉDICO.fxml");
+        navegador().trocarTela("MEDICOS/paginicial MÉDICO.fxml");
     }
 }
