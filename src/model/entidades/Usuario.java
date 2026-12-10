@@ -33,7 +33,6 @@ public abstract class Usuario
 
     @DatabaseField
     protected String senha;
-
     protected int idadeMinima() { return 0; }
 
     public int getId() { return id; }
@@ -41,6 +40,16 @@ public abstract class Usuario
     public void setId(int id) {
         if (id <= 0) throw new IllegalArgumentException("ID deve ser positivo");
         this.id = id;
+    }
+
+    public void alterarSenha(String senhaAtual, String novaSenha) {
+        if (!verificarSenha(senhaAtual)) {
+            throw new IllegalArgumentException("Senha atual incorreta.");
+        }
+        if (verificarSenha(novaSenha)) {
+            throw new IllegalArgumentException("A nova senha deve ser diferente da atual.");
+        }
+        setSenha(novaSenha);
     }
 
     public String getnome() { return nome; }
