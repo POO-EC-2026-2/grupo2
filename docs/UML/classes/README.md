@@ -1,9 +1,9 @@
 # Diagramas de Classes — Sistema Prosaude
 
-Seguindo o padrão da disciplina (`modelagem-orm`), esta pasta apresenta a modelagem estrutural em dois níveis complementares, atualizados conforme a integração completa do sistema (`PR #11`):
+Seguindo o padrão da disciplina (`modelagem-orm`), esta pasta apresenta a modelagem estrutural em dois níveis complementares, alinhados aos pacotes reais do projeto (`model.entidades`, `model.persistencia`, `model.servico` e `controller`):
 
-1. **Diagrama de Classes de Análise:** visão conceitual do domínio (`Usuario`, `Paciente`, `Medico`, `Diretor`, `DisponibilidadeMedico`, `Consulta` com pré e pós-consulta) e seus relacionamentos.
-2. **Diagrama de Classes de Implementação:** retrato fiel do código Java em `src/`, organizado nas camadas de **Entidades**, **Persistência & Repositórios**, **Service** e **View / Controllers (JavaFX)**.
+1. **Diagrama de Classes de Análise:** visão conceitual do domínio (`Usuario`, `Paciente` com enfermidade/admissão/retorno, `Medico`, `Diretor` com cargo, `DisponibilidadeMedico` e `Consulta` com pré e pós-consulta) e seus relacionamentos.
+2. **Diagrama de Classes de Implementação:** retrato fiel do código Java em `src/`, refletindo a arquitetura em pacotes, a injeção de `Contexto`/`Navegador` e todas as camadas do sistema.
 
 ---
 
@@ -22,9 +22,10 @@ Código-fonte PlantUML: [classes-analise.puml](classes-analise.puml)
 Código-fonte PlantUML: [classes-implementacao.puml](classes-implementacao.puml)
 
 ### Conceitos de POO e Arquitetura Evidenciados
-- **Herança e Polimorfismo (`Usuario`):** `Paciente`, `Medico` e `Diretor` herdam validações de nome, CPF (`normalizarCPF`), data de nascimento e senha (SHA-256) de `Usuario`; `Medico` sobrescreve `idadeMinima()` retornando `18`.
-- **Repositório Genérico (`UsuarioRepository<T extends Usuario>`):** elimina duplicação de código permitindo que `PacienteRepository`, `MedicoRepository` e `DiretorRepository` herdem todo o CRUD ORMLite/SQLite (`create`, `update`, `delete`, `loadFromId`, `loadByCPF`, `loadAll`, `count`).
-- **Template Method e Herança nos Controllers (`LoginController`, `DadosPacienteController`, `ConsultasPacienteController`, `ConsultaAgendadaController`):** `LoginController` centraliza o fluxo de autenticação (`entrar()`, `criarConta()`) para os 3 perfis; `DadosPacienteController` compartilha o quadro de dados cadastrais com `SelecionarMedicoController` e `ConcluirAgendamentoController`; `ConsultasPacienteController` estrutura as listagens filtradas por `ConsultasAgendadasController` e `ConsultasAntigasController`; `ConsultaAgendadaController` serve de base para `VerificarConsultaController`.
-- **Encapsulamento de Regras de Negócio:** `Consulta` valida pré-consulta (`registrarPreConsulta`) e pós-consulta (`registrarPosConsulta`), enquanto `AgendamentoService` orquestra disponibilidade, conflitos de horário e persistência.
-- **Telas Auxiliares e de Transição:** `PaginaInicialController`, `CadastroDialog`, `PreConsultaDialog` e `EmConstrucaoController` (placeholder das telas de leitos e fila de espera sem backend).
+- **Herança e Polimorfismo (`Usuario`):** `Paciente`, `Medico` e `Diretor` herdam validações de nome, CPF (`normalizarCPF`), data de nascimento, sexo (`Masculino`/`Feminino`/`Outro`) e senha com SHA-256 (`alterarSenha`, `verificarSenha`); tanto `Medico` quanto `Diretor` sobrescrevem `idadeMinima()` retornando `18`.
+- **Repositório Genérico e Especialização (`UsuarioRepository<T extends Usuario>`):** permite que `PacienteRepository`, `MedicoRepository` e `DiretorRepository` herdem o CRUD ORMLite/SQLite garantindo CPF único no `create` e no `update`; `MedicoRepository` estende a validação com `loadFromCrm`, bloqueando CRM+UF duplicados.
+- **Injeção de Dependências e Desacoplamento (`Contexto`, `Sessao`, `Navegador`, `ControladorBase`):** elimina o estado global estático de `App`, permitindo que os controladores JavaFX recebam `Contexto` via construtor (`FXMLLoader.setControllerFactory`) e facilitando testes unitários com `NavegadorDeTeste`.
+- **Template Method e Herança nos Controllers (`LoginController`, `DadosPacienteController`, `ConsultasPacienteController`, `ConsultaAgendadaController`):** `LoginController` centraliza autenticação (`entrar()`, `criarConta()`) para os 3 perfis; `DadosPacienteController` compartilha os dados do paciente; `ConsultasPacienteController` estrutura as listagens filtradas; `ConsultaAgendadaController` serve de base para `VerificarConsultaController`.
+- **Encapsulamento e Transações (`Consulta`, `AgendamentoService`):** `Consulta` valida pré-consulta (`registrarPreConsulta`) e pós-consulta (`registrarPosConsulta`), enquanto `AgendamentoService` orquestra disponibilidade, conflitos e execução atômica de `agendarComPreConsulta` via `TransactionManager.callInTransaction`.
+- **Utilitários e Telas Auxiliares:** `Formato`, `PaginaInicialController`, `CadastroDialog`, `PreConsultaDialog` e `EmConstrucaoController` (placeholder das telas de leitos e fila de espera sem back-end).
 - **Ligação por ID no Banco:** `DisponibilidadeMedico` e `Consulta` mantêm `medicoId: int` e `pacienteId: int` para relacionamento no SQLite.

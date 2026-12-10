@@ -1,12 +1,12 @@
 @startuml
-title Diagrama de Classes de Implementacao - Sistema Prosaude (Pos PR #11)
+title Diagrama de Classes de Implementacao - Sistema Prosaude
 top to bottom direction
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam nodesep 18
 skinparam ranksep 30
 
-package "Entidades (Domain)" {
+package "model.entidades" {
   abstract class Usuario {
     # id: int
     # nome: String
@@ -16,6 +16,10 @@ package "Entidades (Domain)" {
     # sexo: String
     # senha: String
     # idadeMinima(): int
+    + alterarSenha(senhaAtual: String, novaSenha: String): void
+    - {static} gerarHash(texto: String): String
+    + setSenha(senha: String): void
+    + verificarSenha(tentativa: String): boolean
     + getId(): int
     + setId(id: int): void
     + getnome(): String
@@ -31,25 +35,33 @@ package "Entidades (Domain)" {
     + setendereco(endereco: String): void
     + getsexo(): String
     + setsexo(sexo: String): void
-    + setSenha(senha: String): void
-    + verificarSenha(tentativa: String): boolean
     + toString(): String
   }
 
   class Paciente {
-    + Paciente()
+    - enfermidade: String
+    - admissao: Date
+    - retorno: Date
+    + getEnfermidade(): String
+    + setEnfermidade(enfermidade: String): void
+    + getAdmissao(): Date
+    + setAdmissao(admissao: Date): void
+    + getRetorno(): Date
+    + setRetorno(retorno: Date): void
   }
 
   class Diretor {
-    + Diretor()
+    - cargo: String
+    # idadeMinima(): int
+    + getCargo(): String
+    + setCargo(cargo: String): void
   }
 
   class Medico {
-    + {static} UFS: List<String>
+    + {static} UFS: String[]
     - crm: String
     - ufcrm: String
     - especialidade: String
-    + Medico()
     # idadeMinima(): int
     + getCRM(): String
     + setCRM(crm: String): void
@@ -126,8 +138,9 @@ package "Entidades (Domain)" {
   }
 }
 
-package "Service" {
+package "model.servico" {
   class AgendamentoService {
+    - database: Database
     - disponibilidades: DisponibilidadeRepository
     - consultas: ConsultaRepository
     + AgendamentoService(database: Database)
@@ -145,7 +158,7 @@ package "Service" {
   }
 }
 
-package "Persistencia & Repositorios" {
+package "model.persistencia" {
   class Database {
     - databaseName: String
     - connection: JdbcConnectionSource
@@ -155,14 +168,19 @@ package "Persistencia & Repositorios" {
   }
 
   class "UsuarioRepository<T extends Usuario>" as UsuarioRepository {
+    # database: Database
     # dao: Dao<T, Integer>
+    # loaded: List<T>
+    # loadedOne: T
     + UsuarioRepository(database: Database, tipo: Class<T>)
     + create(usuario: T): T
     + update(usuario: T): void
     + delete(usuario: T): void
     + loadFromId(id: int): T
-    + loadByCPF(cpf: String): T
     + loadAll(): List<T>
+    + loadByCPF(cpf: String): T
+    + getLoadedOne(): T
+    + getLoaded(): List<T>
     + count(): long
   }
 
@@ -172,6 +190,9 @@ package "Persistencia & Repositorios" {
 
   class MedicoRepository {
     + MedicoRepository(database: Database)
+    + loadFromCrm(crm: String, ufcrm: String): Medico
+    + create(medico: Medico): Medico
+    + update(medico: Medico): void
   }
 
   class DiretorRepository {
@@ -198,7 +219,7 @@ package "Persistencia & Repositorios" {
   }
 }
 
-package "View / Controllers (JavaFX)" {
+package "controller" {
   interface Navegador {
     + trocarTela(caminho: String): void
     + sair(): void
@@ -216,6 +237,7 @@ package "View / Controllers (JavaFX)" {
     - contexto: Contexto
     + start(stage: Stage): void
     + stop(): void
+    ~ {static} criarDiretoriaPadrao(diretores: DiretorRepository): void
     + trocarTela(caminho: String): void
     + sair(): void
     + erro(mensagem: String): void
@@ -224,6 +246,20 @@ package "View / Controllers (JavaFX)" {
     + getPalco(): Window
     - criarController(tipo: Class<?>): Object
     + {static} main(args: String[]): void
+  }
+
+  class NavegadorDeTeste {
+    + telas: List<String>
+    + erros: List<String>
+    + infos: List<String>
+    + respostaConfirmar: boolean
+    + saidas: int
+    + trocarTela(caminho: String): void
+    + sair(): void
+    + erro(mensagem: String): void
+    + info(mensagem: String): void
+    + confirmar(mensagem: String): boolean
+    + getPalco(): Window
   }
 
   class Contexto {
@@ -244,6 +280,16 @@ package "View / Controllers (JavaFX)" {
     - diretorLogado: Diretor
     - medicoSelecionado: Medico
     - consultaSelecionada: Consulta
+    + getPacienteLogado(): Paciente
+    + setPacienteLogado(p: Paciente): void
+    + getMedicoLogado(): Medico
+    + setMedicoLogado(m: Medico): void
+    + getDiretorLogado(): Diretor
+    + setDiretorLogado(d: Diretor): void
+    + getMedicoSelecionado(): Medico
+    + setMedicoSelecionado(m: Medico): void
+    + getConsultaSelecionada(): Consulta
+    + setConsultaSelecionada(c: Consulta): void
     + limpar(): void
   }
 
@@ -262,6 +308,7 @@ package "View / Controllers (JavaFX)" {
   abstract class LoginController {
     # campoCPF: TextField
     # campoSenha: PasswordField
+    # LoginController(ctx: Contexto)
     # {abstract} buscar(cpf: String): Usuario
     # {abstract} abrirInicio(usuario: Usuario): void
     # tipoCadastro(): String
@@ -275,12 +322,14 @@ package "View / Controllers (JavaFX)" {
   class LoginDiretoriaController
 
   class PaginaInicialController {
+    + PaginaInicialController(ctx: Contexto)
     - abrirPaciente(): void
     - abrirMedico(): void
     - abrirDiretoria(): void
   }
 
   class PacienteHomeController {
+    + PacienteHomeController(ctx: Contexto)
     - agendarConsulta(): void
     - consultasAgendadas(): void
     - consultasAnteriores(): void
@@ -288,6 +337,7 @@ package "View / Controllers (JavaFX)" {
   }
 
   class MedicoHomeController {
+    + MedicoHomeController(ctx: Contexto)
     - consultarAgenda(): void
     - meusHorarios(): void
     - voltar(): void
@@ -295,6 +345,7 @@ package "View / Controllers (JavaFX)" {
   }
 
   class DiretoriaHomeController {
+    + DiretoriaHomeController(ctx: Contexto)
     - cadastroGeral(): void
     - agendarConsulta(): void
     - voltar(): void
@@ -306,6 +357,7 @@ package "View / Controllers (JavaFX)" {
     # campoSexo: TextField
     # campoNascimento: TextField
     # campoIdade: TextField
+    + DadosPacienteController(ctx: Contexto)
     + initialize(): void
     # alterar(): void
     # salvar(): void
@@ -313,20 +365,24 @@ package "View / Controllers (JavaFX)" {
   }
 
   class SelecionarMedicoController {
+    + SelecionarMedicoController(ctx: Contexto)
     + initialize(): void
   }
 
   class ConcluirAgendamentoController {
+    + ConcluirAgendamentoController(ctx: Contexto)
     + initialize(): void
     - agendar(): void
   }
 
   class ConsultaAgendadaController {
+    + ConsultaAgendadaController(ctx: Contexto)
     + initialize(): void
     # concluir(): void
   }
 
   class VerificarConsultaController {
+    + VerificarConsultaController(ctx: Contexto)
     + initialize(): void
     - cancelarConsulta(): void
     - editarPreConsulta(): void
@@ -334,6 +390,7 @@ package "View / Controllers (JavaFX)" {
   }
 
   abstract class ConsultasPacienteController {
+    # ConsultasPacienteController(ctx: Contexto)
     # {abstract} mostrar(c: Consulta, agora: LocalDateTime): boolean
     # {abstract} textoVazio(): String
     + initialize(): void
@@ -345,6 +402,7 @@ package "View / Controllers (JavaFX)" {
   class ConsultasAntigasController
 
   class EmConstrucaoController {
+    + EmConstrucaoController(ctx: Contexto)
     + initialize(): void
     - voltar(): void
   }
@@ -352,11 +410,11 @@ package "View / Controllers (JavaFX)" {
   class CadastroDialog {
     + {static} PACIENTE: String
     + {static} MEDICO: String
-    + {static} abrir(tipoFixo: String): Optional<Usuario>
+    + {static} abrir(ctx: Contexto, tipoFixo: String): Optional<Usuario>
   }
 
   class PreConsultaDialog {
-    + {static} abrir(titulo: String, existente: Consulta, acao: Consumer<String[]>): boolean
+    + {static} abrir(nav: Navegador, titulo: String, existente: Consulta, acao: Consumer<String[]>): boolean
   }
 }
 
@@ -374,7 +432,7 @@ Paciente "1" ..> "0..*" Consulta : pacienteId
 
 AgendamentoService *-- "1" DisponibilidadeRepository
 AgendamentoService *-- "1" ConsultaRepository
-AgendamentoService ..> Database
+AgendamentoService --> Database
 AgendamentoService ..> DisponibilidadeMedico
 AgendamentoService ..> Consulta
 
@@ -393,6 +451,7 @@ ConsultasPacienteController <|-- ConsultasAgendadasController
 ConsultasPacienteController <|-- ConsultasAntigasController
 
 Navegador <|.. App
+Navegador <|.. NavegadorDeTeste
 App *-- Contexto
 Contexto *-- PacienteRepository
 Contexto *-- MedicoRepository
@@ -413,7 +472,10 @@ ControladorBase <|-- EmConstrucaoController
 CadastroDialog ..> Contexto
 PreConsultaDialog ..> Navegador
 
-' Organiza View/Controllers em duas faixas para nao alargar demais a imagem
+' Organiza controller em faixas equilibradas para nao alargar demais a imagem
+App -[hidden]-> ControladorBase
+Navegador -[hidden]-> ControladorBase
+NavegadorDeTeste -[hidden]-> ControladorBase
 ControladorBase -[hidden]-> PaginaInicialController
 ControladorBase -[hidden]-> EmConstrucaoController
 PaginaInicialController -[hidden]-> LoginController
