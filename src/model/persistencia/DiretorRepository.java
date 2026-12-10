@@ -1,6 +1,6 @@
 package model.persistencia;
 
-import model.entidades.*;
+import model.entidades.Diretor;
 
 public class DiretorRepository extends UsuarioRepository<Diretor>
 {
