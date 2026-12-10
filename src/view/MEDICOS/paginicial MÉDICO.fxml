@@ -35,12 +35,12 @@
     </font>
 </Button>
       <ListView layoutX="92.0" layoutY="163.0" prefHeight="48.0" prefWidth="354.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #B8D8E9; -fx-border-radius: 10; -fx-border-color: #000000;" />
-      <Label layoutX="109.0" layoutY="173.0" prefHeight="19.0" prefWidth="278.0" text="NOME DO MÉDICO LOGADO">
+      <Label layoutX="109.0" layoutY="173.0" prefHeight="19.0" prefWidth="278.0" text="NOME DO MÉDICO LOGADO" fx:id="labelNomeMedico">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label layoutX="102.0" layoutY="229.0" text="Nome da especialidade do médico">
+      <Label layoutX="102.0" layoutY="229.0" text="Nome da especialidade do médico" fx:id="labelEspecialidade">
          <font>
             <Font size="13.0" />
          </font>

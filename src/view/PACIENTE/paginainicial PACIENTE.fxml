@@ -39,5 +39,10 @@
             <Font size="22.0" />
          </font>
       </Button>
+      <Button layoutX="227.0" layoutY="455.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Meus dados" textFill="#1e293b" onAction="#meusDados">
+         <font>
+            <Font size="22.0" />
+         </font>
+      </Button>
    </children>
 </Pane>
