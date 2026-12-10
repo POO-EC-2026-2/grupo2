@@ -1,11 +1,12 @@
 @startuml
-title Sequencia - Autenticacao e Dados Cadastrais (PR #11)
+title Sequencia - Autenticacao, Dados Cadastrais e Troca de Senha
 
 actor "Usuario (Paciente / Medico / Diretor)" as Ator
 participant LoginController
 participant CadastroDialog
 participant "UsuarioRepository<T>" as Repo
 participant Usuario
+participant Sessao
 participant Database
 participant DadosPacienteController
 participant PacienteRepository
@@ -20,18 +21,20 @@ group UC01 - Autenticar ou Criar Conta (Paciente)
   alt Usuario encontrado e senha valida
     LoginController -> Usuario : verificarSenha(tentativa)
     Usuario --> LoginController : true (SHA-256)
+    LoginController -> Sessao : registra usuario logado (via Contexto)
     LoginController -> LoginController : abrirInicio(usuario)
-    LoginController --> Ator : abre tela inicial do perfil
+    LoginController --> Ator : abre tela inicial do perfil (Navegador)
   else Conta nao encontrada ou senha incorreta
-    LoginController --> Ator : exibe erro de autenticacao
+    LoginController --> Ator : exibe erro via Navegador.erro(...)
   end
 
   opt Autocadastro exclusivo de Paciente ("Criar conta")
     Ator -> LoginController : criarConta() [tipoCadastro() == PACIENTE]
-    LoginController -> CadastroDialog : abrir(PACIENTE)
+    LoginController -> CadastroDialog : abrir(ctx, PACIENTE)
     CadastroDialog -> Repo : create(paciente)
     Repo -> Database : INSERT Paciente
     Database --> Repo : ok
+    LoginController -> Sessao : setPacienteLogado(paciente)
     LoginController -> LoginController : abrirInicio(usuario)
     LoginController --> Ator : login automatico na tela do paciente
   end
@@ -41,9 +44,25 @@ group UC02 - Consultar e Atualizar Dados do Paciente
   Ator -> DadosPacienteController : alterar() / salvar() [Nome, Sexo, Nascimento]
   DadosPacienteController -> Usuario : valida e atualiza (setnome, setsexo, setBirthday)
   DadosPacienteController -> PacienteRepository : update(paciente)
-  PacienteRepository -> Database : UPDATE Paciente
-  Database --> PacienteRepository : ok
+  PacienteRepository -> Repo : verifica CPF unico (loadByCPF)
+  Repo -> Database : UPDATE Paciente (valida linhas > 0)
+  Database --> Repo : ok
   PacienteRepository --> DadosPacienteController : salvo
-  DadosPacienteController --> Ator : cadastro atualizado ("Dados atualizados.")
+  DadosPacienteController --> Ator : Navegador.info("Dados atualizados.")
+end
+
+group UC13 - Alterar Senha (Implementado no Dominio)
+  Ator -> Usuario : alterarSenha(senhaAtual, novaSenha)
+  Usuario -> Usuario : verificarSenha(senhaAtual)
+  Usuario -> Usuario : !verificarSenha(novaSenha)
+  alt Senha atual valida e nova senha diferente (>= 4 caracteres)
+    Usuario -> Usuario : setSenha(novaSenha) [gerarHash SHA-256]
+    note right of Usuario
+      Tela JavaFX ainda pendente;
+      persistencia via UsuarioRepository.update(usuario)
+    end note
+  else Senha atual incorreta, repetida ou invalida
+    Usuario --> Ator : lanca IllegalArgumentException
+  end
 end
 @enduml

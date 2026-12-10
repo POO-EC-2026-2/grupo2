@@ -11,7 +11,7 @@ Ator -> AgendamentoService : cancelar(consulta)
 AgendamentoService -> Consulta : cancelar()
 Consulta --> AgendamentoService : status = "CANCELADA"
 AgendamentoService -> ConsultaRepository : update(consulta)
-ConsultaRepository -> Database : UPDATE Consulta SET status = "CANCELADA"
+ConsultaRepository -> Database : UPDATE Consulta SET status = "CANCELADA" (valida linhas > 0)
 Database --> ConsultaRepository : ok
 ConsultaRepository --> AgendamentoService : atualizado
 AgendamentoService --> Ator : cancelamento confirmado (horario liberado)

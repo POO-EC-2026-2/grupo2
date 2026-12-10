@@ -22,7 +22,7 @@ AgendamentoService --> Paciente : Map<LocalDate, List<LocalTime>> (horarios livr
 note over Paciente, AgendamentoService
   Na interface JavaFX (ConcluirAgendamentoController), a confirmacao passa
   por PreConsultaDialog -> AgendamentoService.agendarComPreConsulta(...),
-  que invoca agendar(...) abaixo.
+  executado em transacao (TransactionManager.callInTransaction) invocando agendar(...).
 end note
 
 Paciente -> AgendamentoService : agendar(medicoId, pacienteId, dataHora)
