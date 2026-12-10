@@ -10,7 +10,10 @@ public class Diretor extends Usuario
 {
     @DatabaseField
     private String cargo;
-
+    @Override
+     protected int idadeMinima() { 
+    return 18;
+    }
     /**GET Method Propertie cargo*/
     public String getCargo(){
         return this.cargo;

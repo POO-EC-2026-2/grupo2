@@ -152,17 +152,20 @@ public abstract class Usuario
     public String getsexo() { 
         return sexo;
     }
-    public void setsexo(String sexo) { 
+        public void setsexo(String sexo) { 
         if (sexo == null || sexo.trim().isEmpty()) {
             throw new IllegalArgumentException("Sexo é obrigatório.");
         }
         String s = sexo.trim();
-        for (int i = 0; i < s.length(); i++) {
-            if (!Character.isLetter(s.charAt(i)) && s.charAt(i) != ' ') {
-                throw new IllegalArgumentException("Sexo inválido.");
-            }
+        if (s.equalsIgnoreCase("M") || s.equalsIgnoreCase("Masculino")) {
+            this.sexo = "Masculino";
+        } else if (s.equalsIgnoreCase("F") || s.equalsIgnoreCase("Feminino")) {
+            this.sexo = "Feminino";
+        } else if (s.equalsIgnoreCase("Outro")) {
+            this.sexo = "Outro";
+        } else {
+            throw new IllegalArgumentException("Sexo deve ser Masculino, Feminino ou Outro.");
         }
-        this.sexo = s;
     }
 
     @Override  

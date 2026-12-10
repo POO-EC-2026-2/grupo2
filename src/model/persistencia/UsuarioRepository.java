@@ -14,6 +14,8 @@ public class UsuarioRepository<T extends Usuario>
     protected Dao<T, Integer> dao;
     protected List<T> loaded;
     protected T loadedOne;
+    
+    
 
     public UsuarioRepository(Database database, Class<T> tipo) {
         this.database = database;
@@ -54,6 +56,11 @@ public class UsuarioRepository<T extends Usuario>
         if (usuario == null) {
             throw new IllegalArgumentException("Usuário não pode ser nulo.");
         }
+        
+                if (usuario.getnome() == null) {
+            throw new IllegalArgumentException("Nome é obrigatório.");
+        }
+        
         T outro = loadByCPF(usuario.getCPF());
         if (outro != null && outro.getId() != usuario.getId()) {
             throw new IllegalArgumentException("Já existe um cadastro com este CPF.");
@@ -62,6 +69,10 @@ public class UsuarioRepository<T extends Usuario>
             dao.update(usuario);
             this.loadedOne = usuario;
             System.out.println("Registro atualizado com sucesso!");
+                        int linhas = dao.update(usuario);
+            if (linhas == 0) {
+                throw new IllegalArgumentException("Registro não existe no banco.");
+            }
         } catch (SQLException e) {
             System.out.println(e);
         }
@@ -72,7 +83,10 @@ public class UsuarioRepository<T extends Usuario>
             throw new IllegalArgumentException("Usuário não pode ser nulo.");
         }
         try {
-            dao.delete(usuario);
+        int linhas = dao.delete(usuario);
+            if (linhas == 0) {
+                throw new IllegalArgumentException("Registro não existe no banco.");
+            }
             this.loadedOne = null;
             System.out.println("Registro excluído com sucesso!");
         } catch (SQLException e) {

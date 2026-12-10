@@ -31,7 +31,10 @@ public class ConsultaRepository
 
     public void update(Consulta c) throws SQLException {
         if (c == null) throw new IllegalArgumentException("Consulta não pode ser nula");
-        dao.update(c);
+        int linhas = dao.update(c);
+        if (linhas == 0) {
+            throw new IllegalArgumentException("Consulta não existe no banco.");
+        }
     }
 
     public Consulta loadFromId(int id) {
