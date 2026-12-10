@@ -34,6 +34,18 @@ public abstract class Usuario
     
     @DatabaseField
     protected String senha;
+    
+    /** Mudar senha*/
+        public void alterarSenha(String senhaAtual, String novaSenha) {
+        if (!verificarSenha(senhaAtual)) {
+            throw new IllegalArgumentException("Senha atual incorreta.");
+        }
+        if (verificarSenha(novaSenha)) {
+            throw new IllegalArgumentException("A nova senha deve ser diferente da atual.");
+        }
+        setSenha(novaSenha);
+    }
+    
         /** SHA-226 hash generation */
     private static String gerarHash(String texto) {
         try {
