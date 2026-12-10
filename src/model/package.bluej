@@ -1,5 +1,23 @@
 #BlueJ package file
+objectbench.height=146
+objectbench.width=845
+package.divider.horizontal=0.6
+package.divider.vertical=0.8002602472348731
+package.editor.height=608
+package.editor.width=1294
+package.editor.x=0
+package.editor.y=0
+package.frame.height=865
+package.frame.width=1453
+package.numDependencies=0
 package.numTargets=3
+package.showExtends=true
+package.showUses=true
+readme.height=60
+readme.name=@README
+readme.width=48
+readme.x=10
+readme.y=10
 target1.height=62
 target1.name=entidades
 target1.type=PackageTarget

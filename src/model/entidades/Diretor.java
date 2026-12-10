@@ -1,7 +1,9 @@
 package model.entidades;
 
-import com.j256.ormlite.field.DatabaseField;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import com.j256.ormlite.table.DatabaseTable;
+import com.j256.ormlite.field.DatabaseField;
 
 @DatabaseTable(tableName = "Diretor")
 public class Diretor extends Usuario
@@ -9,13 +11,19 @@ public class Diretor extends Usuario
     @DatabaseField
     private String cargo;
 
-    public Diretor() { }
+    /**GET Method Propertie cargo*/
+    public String getCargo(){
+        return this.cargo;
+    }//end method getCargo
 
-    public String getCargo() { return cargo; }
-
-    public void setCargo(String cargo) {
-        if (cargo == null || cargo.isBlank())
-            throw new IllegalArgumentException("Cargo é obrigatório");
+    /**SET Method Propertie cargo*/
+    public void setCargo(String cargo){
+        if (cargo == null || cargo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Cargo é obrigatório.");
+        }
         this.cargo = cargo.trim();
-    }
-}
+    }//end method setCargo
+
+//End GetterSetterExtension Source Code
+
+}//End class

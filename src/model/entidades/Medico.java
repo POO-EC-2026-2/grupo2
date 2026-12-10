@@ -1,54 +1,90 @@
 package model.entidades;
 
-import java.util.Arrays;
-import java.util.List;
-import com.j256.ormlite.field.DatabaseField;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import com.j256.ormlite.table.DatabaseTable;
+import com.j256.ormlite.field.DatabaseField;
 
 @DatabaseTable(tableName = "Medico")
 public class Medico extends Usuario
 {
-    public static final List<String> UFS = Arrays.asList(
-            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
-            "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
-
-    @DatabaseField
-    private String crm;
-
-    @DatabaseField
-    private String ufcrm;
-
+    
     @DatabaseField
     private String especialidade;
-
-    public Medico() { }
-
+    
+    @DatabaseField
+    private String crm;
+    
+    @DatabaseField
+    private String ufcrm;
+    
+     public static final String[] UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+        "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS",
+        "RO", "RR", "SC", "SP", "SE", "TO"};//UFS válidas atuação
+        
+        
     @Override
-    protected int idadeMinima() { return 18; }
-
-    public String getCRM() { return crm; }
-
-    public void setCRM(String crm) {
-        String c = crm == null ? "" : crm.trim().replaceAll("[.\\s]", "");
-        if (!c.matches("\\d{1,10}") || Long.parseLong(c) == 0)
-            throw new IllegalArgumentException("CRM inválido: digite só os números do CRM (até 10 dígitos), "
-                    + "sem letras e sem a UF (a UF vai no campo \"UF do CRM\").");
-        this.crm = c;
+    protected int idadeMinima() { 
+        return 18; 
+    }   
+    
+     public void setufcrm(String ufcrm) {
+        if (ufcrm == null) {
+            throw new IllegalArgumentException("UF do CRM é obrigatória.");
+        }
+        String u = ufcrm.trim().toUpperCase();
+        boolean valida = false;
+        for (String sigla : UFS) {
+            if (sigla.equals(u)) {
+                valida = true;
+            }
+        }
+        if (!valida) {
+            throw new IllegalArgumentException("UF inválida: " + ufcrm);
+        }
+        this.ufcrm = u;
     }
-
-    public String getufcrm() { return ufcrm; }
-
-    public void setufcrm(String uf) {
-        if (uf == null || !UFS.contains(uf.trim().toUpperCase()))
-            throw new IllegalArgumentException("UF do CRM inválida");
-        this.ufcrm = uf.trim().toUpperCase();
+    
+    
+    public String getCRM(){
+        return crm;
     }
-
-    public String getEspecialidade() { return especialidade == null ? "" : especialidade; }
-
-    public void setEspecialidade(String especialidade) {
-        if (especialidade == null || especialidade.isBlank())
-            throw new IllegalArgumentException("Especialidade é obrigatória");
+    
+    public String getEspecialidade(){
+        if (especialidade == null) {
+            return "";
+        }
+        return especialidade;
+    }
+    
+    public void setEspecialidade(String especialidade){
+        if (especialidade == null || especialidade.trim().isEmpty()) {
+            throw new IllegalArgumentException("Especialidade é obrigatória.");
+        }
         this.especialidade = especialidade.trim();
     }
+    
+    public String getufcrm(){
+        return ufcrm;
+    }
+
+        public void setCRM(String crm) {
+        if (crm == null || crm.trim().isEmpty()) {
+            throw new IllegalArgumentException("CRM é obrigatório.");
+        }
+        String c = crm.trim().replace(".", "").replace(" ", "");
+        if (c.isEmpty() || c.length() > 10) {
+            throw new IllegalArgumentException("CRM deve ter de 1 a 10 dígitos.");
+        }
+        for (int i = 0; i < c.length(); i++) {
+            if (!Character.isDigit(c.charAt(i))) {
+                throw new IllegalArgumentException("CRM deve conter apenas números.");
+            }
+        }
+        if (Long.parseLong(c) == 0) {
+            throw new IllegalArgumentException("CRM não pode ser zero.");
+        }
+        this.crm = c;
+    }
+    
 }
