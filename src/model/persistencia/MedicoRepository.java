@@ -10,7 +10,7 @@ public class MedicoRepository extends UsuarioRepository<Medico>
         super(database, Medico.class);
     }
 
-    /** Busca um médico pelo CRM e pela UF do CRM (retorna null se não achar). */
+    /** Busca um médico pelo CRM e pela UF do CRM */
     public Medico loadFromCrm(String crm, String ufcrm) {
         try {
             List<Medico> resultado = dao.queryBuilder()
@@ -21,5 +21,24 @@ public class MedicoRepository extends UsuarioRepository<Medico>
             System.out.println(e);
         }
         return this.loadedOne;
+    }
+    /** Evita que se registre mais de um médico com o mesmo CRM e UFCRM*/
+        @Override
+    public Medico create(Medico medico) {
+        if (medico != null && loadFromCrm(medico.getCRM(), medico.getufcrm()) != null) {
+            throw new IllegalArgumentException("Já existe um médico com este CRM nesta UF.");
+        }
+        return super.create(medico);   
+    }
+
+    @Override
+    public void update(Medico medico) {
+        if (medico != null) {
+            Medico outro = loadFromCrm(medico.getCRM(), medico.getufcrm());
+            if (outro != null && outro.getId() != medico.getId()) {
+                throw new IllegalArgumentException("Já existe um médico com este CRM nesta UF.");
+            }
+        }
+        super.update(medico);
     }
 }
