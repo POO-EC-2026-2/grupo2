@@ -29,6 +29,11 @@
             <Font size="22.0" />
          </font>
       </Button>
+      <Button layoutX="314.0" layoutY="400.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Meus horários" textFill="#1e293b" onAction="#meusHorarios">
+    <font>
+        <Font size="22.0" />
+    </font>
+</Button>
       <ListView layoutX="92.0" layoutY="163.0" prefHeight="48.0" prefWidth="354.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #B8D8E9; -fx-border-radius: 10; -fx-border-color: #000000;" />
       <Label layoutX="109.0" layoutY="173.0" prefHeight="19.0" prefWidth="278.0" text="NOME DO MÉDICO LOGADO">
          <font>

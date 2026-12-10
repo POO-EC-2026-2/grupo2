@@ -22,22 +22,27 @@
             </ImageView>
          </graphic>
       </Label>
-      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" onAction="#voltar"/>
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" onAction="#voltar" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" />
       <ListView layoutX="11.0" layoutY="95.0" prefHeight="403.0" prefWidth="697.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
-      <Button layoutX="240.0" layoutY="163.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Cadastro geral" textFill="#1e293b" onAction="#cadastroGeral">
+      <Button layoutX="58.0" layoutY="197.0" mnemonicParsing="false" onAction="#cadastroGeral" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Cadastro geral" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>
       </Button>
-      <Button layoutX="240.0" layoutY="355.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Paciente cadastrados" textFill="#1e293b">
+      <Button layoutX="388.0" layoutY="197.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Paciente cadastrados" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>
       </Button>
-      <Button layoutX="240.0" layoutY="261.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Medicos cadastrados" textFill="#1e293b">
+      <Button layoutX="388.0" layoutY="323.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Medicos cadastrados" textFill="#1e293b">
          <font>
             <Font size="22.0" />
          </font>
+      </Button>
+      <Button layoutX="58.0" layoutY="323.0" mnemonicParsing="false" onAction="#agendarConsulta" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Agendar consulta" textFill="#1e293b">
+         <font>
+             <Font size="22.0" />
+          </font>
       </Button>
    </children>
 </Pane>
