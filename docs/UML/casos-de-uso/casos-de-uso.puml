@@ -21,6 +21,7 @@ rectangle "Sistema Hospitalar - Prosaude" {
 
   usecase "UC11 - Cadastrar e Listar Medicos" as UC11
   usecase "UC12 - Cadastrar e Listar Pacientes" as UC12
+  usecase "UC13 - Alterar Senha" as UC13
 }
 
 Paciente --> UC01
@@ -30,15 +31,18 @@ Paciente --> UC04
 Paciente --> UC05
 Paciente --> UC06
 Paciente --> UC07
+Paciente --> UC13
 
 Medico --> UC01
 Medico --> UC08
 Medico --> UC09
 Medico --> UC10
 Medico --> UC07
+Medico --> UC13
 
 Diretoria --> UC01
 Diretoria --> UC04
 Diretoria --> UC11
 Diretoria --> UC12
+Diretoria --> UC13
 @enduml
