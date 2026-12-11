@@ -14,9 +14,10 @@ Conforme o documento inicial do projeto, o cargo de Líder ficou com as seguinte
 
 | Tarefas | Descrição | Status |
 |---|---|---|
-| #1 | Coordenar estrutura de pastas e padrão de commits | concluído |
-| #2 | Redigir documento inicial (introdução, plano, divisão e modelagem) | concluído |
-| #3 | Preparar apresentação e documentação final | concluído |
+| #29 | Planejamento, escopo e README | concluído |
+| #30 | Estrutura de pastas, pacotes e versionamento | concluído |
+| #36 | Integração das telas com o backend | concluído |
+| #37 | Revisão final, correções e limpeza dos testes | concluído |
 
 ### 1.2 Responsabilidades previstas
 
@@ -29,7 +30,7 @@ Conforme o documento inicial do projeto, o cargo de Líder ficou com as seguinte
 
 - planejamento das sprints realizado, e reuniões conduzidas;
 - Decisões tomadas para o aprimoramento do projeto, como a exclusão de salas e leitos;
-- Issues criadas, atribuições ajustadas e prazos acompanhados
+- Tarefas registradas como issues no GitHub, com responsáveis, milestone e quadro kanban
 - Revisão de código, suporte técnico e orientação aos outros colaboradores
 
 ---
