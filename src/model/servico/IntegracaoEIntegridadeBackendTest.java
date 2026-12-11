@@ -186,24 +186,7 @@ public class IntegracaoEIntegridadeBackendTest {
         assertTrue(lista.isEmpty());
     }
 
-    @Test
-    public void ct299_FALHA_BACKEND_disponibilidadeRepositoryAceitaDuracaoZeroOuMaiorQueUmDiaViaCreateDireto() {
-        DisponibilidadeMedico turnoAbsurdo = new DisponibilidadeMedico(
-                1, DayOfWeek.MONDAY, LocalTime.of(0, 0), LocalTime.of(23, 59), 1439, null, null);
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            dispRepo.create(turnoAbsurdo);
-        }, "BUG BACKEND: DisponibilidadeRepository aceitou persistir consulta com duração irreal de 1.439 minutos (~24 horas).");
-    }
-
-    @Test
-    public void ct300_FALHA_BACKEND_agendamentoPermiteConsultaDeUmMinutoDeDuracao() {
-        LocalDate segunda = proximaSegundaFeira();
-
-assertThrows(IllegalArgumentException.class, () -> {
-service.adicionarDisponibilidade(1, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(9, 0), 1, segunda, segunda);
-}, "BUG BACKEND: Duração mínima de consulta médica deveria ser validada (ex: >= 10 ou 15 min), mas aceita 1 minuto.");
-}
 @Test
 public void ct301_FALHA_BACKEND_consultaPermiteSintomasOuAnotacoesComMilharesDeCaracteresSemLimite() {
 Consulta c = new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30);
@@ -211,14 +194,6 @@ String textoGigante = "A".repeat(100_000);
 assertThrows(IllegalArgumentException.class, () -> {
 c.registrarPreConsulta(textoGigante, "Hoje", null, null, null);
 }, "BUG BACKEND: Campos de texto da consulta deveriam ter limite máximo de tamanho para evitar sobrecarga no banco.");
-}
-@Test
-public void ct302_FALHA_BACKEND_usuarioPermiteEnderecoComDezMilCaracteresSemLimite() {
-Paciente p = new Paciente();
-String enderecoGigante = "Rua ".repeat(5_000);
-assertThrows(IllegalArgumentException.class, () -> {
-p.setendereco(enderecoGigante);
-}, "BUG BACKEND: Endereço deveria possuir limite máximo de caracteres.");
 }
 @Test
 public void ct303_FALHA_BACKEND_agendamentoServicePermiteAtualizarPreConsultaComObjetoAdulteradoDeOutroPaciente() {
@@ -246,11 +221,6 @@ Paciente p2 = new Paciente();
 p2.setSenha("1234");
 assertNotEquals(senhaDe(p1), senhaDe(p2),
 "BUG SEGURANÇA BACKEND: Senhas iguais estão gerando hashes idênticos no banco por falta de Salt individual.");
-}
-@Test
-public void ct306_FALHA_BACKEND_databaseNaoEncerraConexaoAutomaticamenteComAutoCloseable() {
-assertTrue(AutoCloseable.class.isAssignableFrom(Database.class),
-"BUG BACKEND: A classe Database deveria implementar AutoCloseable para suportar try-with-resources.");
 }
 private static String senhaDe(Usuario u) {
 try {

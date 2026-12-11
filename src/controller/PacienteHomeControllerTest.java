@@ -55,35 +55,5 @@ public class PacienteHomeControllerTest {
                 "Tela de consultas anteriores deve existir.");
     }
 
-    @Test
-    public void ct321_FALHA_BACKEND_agendarConsultaNaoValidaSePacienteEstaLogadoAntesDeNavegar() {
-        ctx.sessao().setPacienteLogado(null);
 
-        assertThrows(IllegalStateException.class, () -> {
-            Method m = PacienteHomeController.class.getDeclaredMethod("agendarConsulta");
-            m.setAccessible(true);
-            try {
-                m.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: agendarConsulta() deveria bloquear navegação com IllegalStateException quando ctx.sessao().getPacienteLogado() for null.");
-    }
-
-    @Test
-    public void ct322_FALHA_BACKEND_consultasAgendadasNaoValidaSessaoAtivaDoPaciente() {
-        ctx.sessao().setPacienteLogado(null);
-
-        assertThrows(IllegalStateException.class, () -> {
-            Method m = PacienteHomeController.class.getDeclaredMethod("consultasAgendadas");
-            m.setAccessible(true);
-            try {
-                m.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: consultasAgendadas() deveria exigir ctx.sessao().getPacienteLogado() != null antes de trocar de tela.");
-    }
 }

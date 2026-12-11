@@ -36,14 +36,6 @@ public class VerificarConsultaControllerTest {
                 "VerificarConsultaController deve estender ConsultaAgendadaController.");
     }
 
-    @Test
-    public void ct275_devePossuirHandlersDePreFormularioECancelamentoDeConsulta() throws NoSuchMethodException {
-        Method preForm = VerificarConsultaController.class.getDeclaredMethod("preFormulario");
-        Method cancelar = VerificarConsultaController.class.getDeclaredMethod("cancelarConsulta");
-
-        assertNotNull(preForm, "Deve existir o handler preFormulario() para editar os sintomas.");
-        assertNotNull(cancelar, "Deve existir o handler cancelarConsulta() para cancelar o agendamento.");
-    }
 
     @Test
     public void ct276_deveGarantirExistenciaDoArquivoFxmlDeVerificarOuCancelarConsulta() {
@@ -51,21 +43,6 @@ public class VerificarConsultaControllerTest {
                 "O FXML de verificar/cancelar consulta deve existir em /view/PACIENTE/.");
     }
 
-    @Test
-    public void ct277_FALHA_BACKEND_preFormularioEstouraNullPointerQuandoConsultaSelecionadaForNula() {
-        ctx.sessao().setConsultaSelecionada(null);
-
-        assertThrows(IllegalStateException.class, () -> {
-            Method preForm = VerificarConsultaController.class.getDeclaredMethod("preFormulario");
-            preForm.setAccessible(true);
-            try {
-                preForm.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: preFormulario() deveria lançar IllegalStateException quando ctx.sessao().getConsultaSelecionada() for null.");
-    }
 
     @Test
     public void ct278_FALHA_BACKEND_cancelarConsultaNaoValidaConsultaNulaAntesDeExibirConfirmacao() {

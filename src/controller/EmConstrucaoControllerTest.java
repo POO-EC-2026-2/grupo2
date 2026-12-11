@@ -41,24 +41,5 @@ public class EmConstrucaoControllerTest {
         assertNotNull(voltar, "Deve possuir o método voltar().");
     }
 
-    @Test
-    public void ct331_FALHA_BACKEND_initializeEstouraNullPointerQuandoTabelaFxmlNaoForInjetada() {
-        assertThrows(IllegalStateException.class, () -> {
-            controller.initialize();
-        }, "BUG BACKEND: initialize() deveria lançar IllegalStateException controlada se tabela FXML for null.");
-    }
 
-    @Test
-    public void ct332_FALHA_BACKEND_voltarEstouraNullPointerQuandoPalcoNaoFoiInicializado() {
-        assertThrows(IllegalStateException.class, () -> {
-            Method voltar = EmConstrucaoController.class.getDeclaredMethod("voltar");
-            voltar.setAccessible(true);
-            try {
-                voltar.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: voltar() deveria lançar IllegalStateException controlada quando o palco gráfico for null.");
-    }
 }

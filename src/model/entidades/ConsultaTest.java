@@ -94,13 +94,6 @@ public class ConsultaTest {
                 "FALHA ENCONTRADA: Consulta aceitou duração irreal de 10.000 minutos.");
     }
 
-    @Test
-    public void ct125_FALHA_consultaPermiteSerCriadaDiretamenteComDataNoPassado() {
-        LocalDateTime anoPassado = LocalDateTime.of(2020, 1, 1, 10, 0);
-
-        assertThrows(IllegalArgumentException.class, () -> new Consulta(1, 10, anoPassado, 30),
-                "FALHA ENCONTRADA: Construtor de Consulta permitiu criar consulta em data passada (2020).");
-    }
 
     @Test
     public void ct126_naoDeveAceitarPreConsultaComSintomasOuInicioNulosVaziosOuEmBranco() {

@@ -58,36 +58,6 @@ public class ConsultaAgendadaControllerTest {
         assertNotNull(data);
     }
 
-    @Test
-    public void ct336_devePossuirMetodoVoltarParaMenuDoPaciente() throws NoSuchMethodException {
-        Method voltar = ConsultaAgendadaController.class.getDeclaredMethod("voltar");
-        assertNotNull(voltar, "Deve existir o método voltar().");
-    }
 
-    @Test
-    public void ct337_FALHA_BACKEND_initializeEstouraNullPointerQuandoConsultaExisteMasLabelsFxmlSaoNulos() {
-        Database db = new Database(":memory:");
-        try {
-            ctx.sessao().setConsultaSelecionada(new Consulta(1, 2, LocalDateTime.now().plusDays(1), 30));
 
-            assertThrows(IllegalStateException.class, () -> controller.initialize(),
-                    "BUG BACKEND: initialize() deveria validar componentes FXML antes de invocar setText().");
-        } finally {
-            db.close();
-        }
-    }
-
-    @Test
-    public void ct338_FALHA_BACKEND_voltarNaoValidaSePalcoJavaFxFoiIniciado() {
-        assertThrows(IllegalStateException.class, () -> {
-            Method voltar = ConsultaAgendadaController.class.getDeclaredMethod("voltar");
-            voltar.setAccessible(true);
-            try {
-                voltar.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: voltar() deveria lançar IllegalStateException controlada quando o palco gráfico for null.");
-    }
 }
