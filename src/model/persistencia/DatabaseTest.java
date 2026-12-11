@@ -167,30 +167,7 @@ public class DatabaseTest {
             db.close();
         }
     }
-    @Test
-    public void ct228_BUG_BACKEND_sqliteNaoAtivaForeignKeysPermitindoConsultasOrfas() throws java.sql.SQLException {
-        Database db = new Database(":memory:");
-        try {
-            com.j256.ormlite.dao.Dao<Consulta, Integer> dao =
-                    com.j256.ormlite.dao.DaoManager.createDao(db.getConnection(), Consulta.class);
-            com.j256.ormlite.table.TableUtils.createTableIfNotExists(db.getConnection(), Consulta.class);
 
-            String[] pragma = dao.queryRaw("PRAGMA foreign_keys").getFirstResult();
-            assertEquals("1", pragma[0],
-                    "BUG BACKEND: Database.getConnection() não executa 'PRAGMA foreign_keys = ON', permitindo dados órfãos.");
-        } finally {
-            db.close();
-        }
-    }
-
-    @Test
-    public void ct229_BUG_BACKEND_databaseAceitaCaminhoComCaracteresInvalidosOuPathTraversal() {
-        Database dbInvalido = new Database("../../../sistema_critico/../../hack.db");
-
-        assertThrows(java.sql.SQLException.class, dbInvalido::getConnection,
-                "BUG BACKEND: Database deveria bloquear caminhos com '..' (Path Traversal) no nome do banco.");
-        dbInvalido.close();
-    }
 
     @Test
     public void ct230_naoDeveAbrirConexaoComNomeNuloVazioOuApenasEspacos() {

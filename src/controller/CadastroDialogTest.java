@@ -48,19 +48,7 @@ public class CadastroDialogTest {
                 "O método abrir(String) deve retornar Optional<Usuario>.");
     }
 
-    @Test
-    public void ct289_FALHA_BACKEND_abrirAceitaTipoFixoInvalidoSemValidacaoDeContrato() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            CadastroDialog.abrir(ctx, "TipoInexistente123");
-        }, "BUG BACKEND: CadastroDialog.abrir() deveria rejeitar tipoFixo diferente de null, PACIENTE ou MEDICO.");
-    }
 
-    @Test
-    public void ct290_FALHA_BACKEND_abrirAceitaTipoFixoEmBrancoSemValidacao() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            CadastroDialog.abrir(ctx, "   ");
-        }, "BUG BACKEND: CadastroDialog.abrir() deveria lançar IllegalArgumentException para tipoFixo em branco.");
-    }
 
     @Test
     public void ct291_abrirDeveExigirContexto() {

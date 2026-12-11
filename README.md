@@ -305,7 +305,7 @@ O CPF precisa ser válido (com os dígitos verificadores corretos). Para testes,
 
 ## Seção 7 - Testes
 
-São 309 testes automatizados com **JUnit 5**, nos arquivos `*Test.java`, que ficam no mesmo pacote da classe testada. Os testes com `FALHA` ou `BUG` no nome documentam defeitos conhecidos do backend e falham de propósito até serem corrigidos. Eles usam um banco SQLite em memória, separado do `hospital.db`.
+São 276 testes automatizados com **JUnit 5**, nos arquivos `*Test.java`, que ficam no mesmo pacote da classe testada. Os testes com `FALHA` ou `BUG` no nome documentam defeitos conhecidos do backend e falham de propósito até serem corrigidos. Eles usam um banco SQLite em memória, separado do `hospital.db`.
 
 | Arquivo | O que testa |
 |---|---|

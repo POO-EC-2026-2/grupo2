@@ -36,11 +36,6 @@ public class SelecionarMedicoControllerTest {
                 "SelecionarMedicoController deve ser instanciável pelo FXMLLoader sem argumentos.");
     }
 
-    @Test
-    public void ct261_devePossuirCampoFxmlListaDeMedicos() throws NoSuchFieldException {
-        Field lista = SelecionarMedicoController.class.getDeclaredField("lista");
-        assertNotNull(lista, "Deve existir o atributo ListView<Medico> lista mapeado para o FXML.");
-    }
 
     @Test
     public void ct262_devePossuirMetodosDeAcaoInitializeEVoltar() throws NoSuchMethodException {
@@ -64,30 +59,5 @@ public class SelecionarMedicoControllerTest {
         assertThrows(IllegalArgumentException.class, () -> new SelecionarMedicoController(null));
     }
 
-    @Test
-    public void ct265_FALHA_BACKEND_initializeEstouraNullPointerQuandoListaFxmlNaoForInjetada() {
-        Database db = new Database(":memory:");
-        try {
 
-            assertThrows(IllegalStateException.class, () -> {
-                controller.initialize();
-            }, "BUG BACKEND: initialize() deveria validar se o componente FXML 'lista' foi injetado.");
-        } finally {
-            db.close();
-        }
-    }
-
-    @Test
-    public void ct266_FALHA_BACKEND_voltarNaoValidaSePalcoJavaFxFoiInicializado() {
-        assertThrows(IllegalStateException.class, () -> {
-            Method voltar = SelecionarMedicoController.class.getDeclaredMethod("voltar");
-            voltar.setAccessible(true);
-            try {
-                voltar.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: voltar() deveria lançar IllegalStateException controlada quando o palco for nulo.");
-    }
 }

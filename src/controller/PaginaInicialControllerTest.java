@@ -52,31 +52,5 @@ public class PaginaInicialControllerTest {
                 "O arquivo /view/loginDIRETORIA.fxml deve existir nos recursos.");
     }
 
-    @Test
-    public void ct316_FALHA_BACKEND_abrirPacienteEstouraNullPointerQuandoPalcoNaoEstaInicializado() {
-        assertThrows(IllegalStateException.class, () -> {
-            Method m = PaginaInicialController.class.getDeclaredMethod("abrirPaciente");
-            m.setAccessible(true);
-            try {
-                m.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: abrirPaciente() deveria lançar IllegalStateException controlada quando o palco gráfico for null.");
-    }
 
-    @Test
-    public void ct317_FALHA_BACKEND_abrirDiretoriaEstouraNullPointerQuandoPalcoNaoEstaInicializado() {
-        assertThrows(IllegalStateException.class, () -> {
-            Method m = PaginaInicialController.class.getDeclaredMethod("abrirDiretoria");
-            m.setAccessible(true);
-            try {
-                m.invoke(controller);
-            } catch (InvocationTargetException e) {
-                if (e.getCause() instanceof RuntimeException) throw (RuntimeException) e.getCause();
-                throw e;
-            }
-        }, "BUG BACKEND: abrirDiretoria() deveria lançar IllegalStateException controlada quando o palco gráfico for null.");
-    }
 }

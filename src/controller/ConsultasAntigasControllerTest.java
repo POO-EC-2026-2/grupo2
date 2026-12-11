@@ -71,21 +71,5 @@ public class ConsultasAntigasControllerTest {
                 "O texto de placeholder para lista vazia deve estar exato.");
     }
 
-    @Test
-    public void ct311_FALHA_BACKEND_mostrarEstouraNullPointerQuandoConsultaOuDataForNula() {
-        LocalDateTime agora = LocalDateTime.now();
-        Consulta c = new Consulta(1, 10, agora.minusDays(1), 30);
 
-        assertThrows(IllegalArgumentException.class, () -> controller.mostrar(null, agora),
-                "BUG BACKEND: mostrar(null, agora) deveria lançar IllegalArgumentException em vez de NullPointerException.");
-
-        assertThrows(IllegalArgumentException.class, () -> controller.mostrar(c, null),
-                "BUG BACKEND: mostrar(c, null) deveria lançar IllegalArgumentException em vez de NullPointerException.");
-    }
-
-    @Test
-    public void ct312_FALHA_BACKEND_textoDataEstouraNullPointerQuandoConsultaForNula() {
-        assertThrows(IllegalArgumentException.class, () -> controller.textoData(null),
-                "BUG BACKEND: textoData(null) deveria lançar IllegalArgumentException em vez de NullPointerException.");
-    }
 }

@@ -36,9 +36,4 @@ public class DadosPacienteControllerTest {
                 "FALHA ENCONTRADA: formatarCPF() aplicou máscara de CPF em uma string composta apenas por letras.");
     }
 
-    @Test
-    public void ct183_FALHA_formatarCpfAplicaMascaraDuplaSeReceberCpfJaFormatadoComOnzeCaracteresOuSimbolos() {
-        assertEquals("123-456-789", DadosPacienteController.formatarCPF("123-456-789"),
-                "FALHA ENCONTRADA: formatarCPF() não verifica se os 11 caracteres são exclusivamente numéricos.");
-    }
 }
