@@ -41,6 +41,22 @@ public class MedicoHomeController extends ControladorBase
         super(ctx);
     }
 
+     @FXML
+        private Label labelNomeMedico;
+
+      @FXML
+     private Label labelEspecialidade;
+
+        @FXML
+        public void initialize() {
+        Medico medico = sessao().getMedicoLogado();
+
+        if (medico != null) {
+            labelNomeMedico.setText(medico.getnome());
+            labelEspecialidade.setText(medico.getEspecialidade());
+        }
+     }
+
     @FXML
     private void consultarAgenda() {
         Medico m = sessao().getMedicoLogado();

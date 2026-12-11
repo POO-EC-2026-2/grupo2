@@ -29,6 +29,17 @@ public class UsuarioRepository<T extends Usuario>
         }
     }
 
+    protected void adicionarColuna(String coluna, String tipoSql) {
+        try {
+            String tabela = dao.getTableName();
+            for (String[] linha : dao.queryRaw("PRAGMA table_info(" + tabela + ")").getResults())
+                if (linha[1].equals(coluna)) return;
+            dao.executeRaw("ALTER TABLE " + tabela + " ADD COLUMN " + coluna + " " + tipoSql);
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
     public T create(T usuario) {
         if (usuario == null) {
             throw new IllegalArgumentException("Usuário não pode ser nulo.");
@@ -47,7 +58,7 @@ public class UsuarioRepository<T extends Usuario>
             this.loadedOne = usuario;
             loaded.add(usuario);
         } catch (SQLException e) {
-            System.out.println(e);
+            throw new IllegalStateException("Não foi possível salvar o cadastro.", e);
         }
         return usuario;
     }
@@ -66,15 +77,13 @@ public class UsuarioRepository<T extends Usuario>
             throw new IllegalArgumentException("Já existe um cadastro com este CPF.");
         }
         try {
-            dao.update(usuario);
-            this.loadedOne = usuario;
-            System.out.println("Registro atualizado com sucesso!");
-                        int linhas = dao.update(usuario);
+            int linhas = dao.update(usuario);
             if (linhas == 0) {
                 throw new IllegalArgumentException("Registro não existe no banco.");
             }
+            this.loadedOne = usuario;
         } catch (SQLException e) {
-            System.out.println(e);
+            throw new IllegalStateException("Não foi possível salvar as alterações.", e);
         }
     }
 
@@ -104,6 +113,7 @@ public class UsuarioRepository<T extends Usuario>
                 this.loaded.add(this.loadedOne);
         } catch (SQLException e) {
             System.out.println(e);
+            return null;
         }
         return this.loadedOne;
     }

@@ -19,6 +19,7 @@ public class MedicoRepository extends UsuarioRepository<Medico>
             this.loadedOne = resultado.isEmpty() ? null : resultado.get(0);
         } catch (SQLException e) {
             System.out.println(e);
+            return null;
         }
         return this.loadedOne;
     }

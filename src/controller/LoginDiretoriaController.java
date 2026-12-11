@@ -13,6 +13,6 @@ public class LoginDiretoriaController extends LoginController
     @Override
     protected void abrirInicio(Usuario usuario) {
         sessao().setDiretorLogado((Diretor) usuario);
-        navegador().trocarTela("pginicial DIRETORIA.fxml");
+        navegador().trocarTela("DIRETORIA/pginicial DIRETORIA.fxml");
     }
 }

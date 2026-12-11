@@ -20,5 +20,10 @@ public class PacienteHomeController extends ControladorBase
     private void consultasAnteriores() { navegador().trocarTela("PACIENTE/verconsultasantigas PACIENTE.fxml"); }
 
     @FXML
+    private void meusDados() {
+    navegador().trocarTela("PACIENTE/paginagendamento PACIENTE.fxml");
+    }
+
+    @FXML
     private void voltar() { navegador().sair(); }
 }

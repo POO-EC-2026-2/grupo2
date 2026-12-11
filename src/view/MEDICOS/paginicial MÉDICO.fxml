@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="565.0" prefWidth="718.0" style="-fx-background-color: #F0FAFC; -fx-background-radius: 5; -fx-border-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.MedicoHomeController">
+   <children>
+      <Label layoutX="24.0" layoutY="14.0" text="Médico" textFill="#1e293b">
+         <font>
+            <Font size="36.0" />
+         </font>
+         <graphic>
+            <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
+               <image>
+                  <Image url="@../Logos/logo%20projeto%20POO%20-%20Copiateste.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Label>
+      <Button layoutX="13.0" layoutY="524.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="89.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Voltar" textFill="#334155" onAction="#voltar"/>
+      <ListView focusTraversable="false" mouseTransparent="true" layoutX="11.0" layoutY="95.0" prefHeight="403.0" prefWidth="697.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <Button layoutX="314.0" layoutY="315.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Consultar agenda" textFill="#1e293b" onAction="#consultarAgenda">
+         <font>
+            <Font size="22.0" />
+         </font>
+      </Button>
+      <Button layoutX="314.0" layoutY="400.0" mnemonicParsing="false" prefHeight="43.0" prefWidth="265.0" style="-fx-border-radius: 35; -fx-background-radius: 35; -fx-border-color: #000000; -fx-border-image-width: 2; -fx-background-color: #42B790;" text="Meus horários" textFill="#1e293b" onAction="#meusHorarios">
+    <font>
+        <Font size="22.0" />
+    </font>
+</Button>
+      <ListView focusTraversable="false" mouseTransparent="true" layoutX="92.0" layoutY="163.0" prefHeight="48.0" prefWidth="354.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #B8D8E9; -fx-border-radius: 10; -fx-border-color: #000000;" />
+      <Label layoutX="109.0" layoutY="173.0" prefHeight="19.0" prefWidth="278.0" text="NOME DO MÉDICO LOGADO" fx:id="labelNomeMedico">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="102.0" layoutY="229.0" text="Nome da especialidade do médico" fx:id="labelEspecialidade">
+         <font>
+            <Font size="13.0" />
+         </font>
+      </Label>
+   </children>
+</Pane>

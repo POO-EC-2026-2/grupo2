@@ -10,7 +10,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
-public class SelecionarMedicoController extends DadosPacienteController
+public class SelecionarMedicoController extends ControladorBase
 {
     @FXML private Label labelUnidade;
     @FXML private TableView<Medico> tabelaMedicos;
@@ -21,10 +21,10 @@ public class SelecionarMedicoController extends DadosPacienteController
         super(ctx);
     }
 
-    @Override
+
     @FXML
     public void initialize() {
-        super.initialize();
+
         labelUnidade.setText(Contexto.UNIDADE);
 
         colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getnome()));
@@ -48,6 +48,13 @@ public class SelecionarMedicoController extends DadosPacienteController
             Medico m = tabelaMedicos.getSelectionModel().getSelectedItem();
             if (e.getClickCount() == 2 && m != null) escolher(m);
         });
+    }
+
+    @FXML
+    protected void voltar(){
+
+        navegador().trocarTela("PACIENTE/paginainicial PACIENTE.fxml");
+
     }
 
     private void escolher(Medico medico) {
