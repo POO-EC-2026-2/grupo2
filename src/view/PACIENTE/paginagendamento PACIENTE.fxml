@@ -18,12 +18,12 @@
          <graphic>
             <ImageView fitHeight="81.0" fitWidth="66.0" pickOnBounds="true">
                <image>
-                  <Image url="@logo%20projeto%20POO%20-%20Copiateste.png" />
+                  <Image url="@../Logos/logo%20projeto%20POO%20-%20Copiateste.png" />
                </image>
             </ImageView>
          </graphic>
       </Label>
-      <ListView layoutX="13.0" layoutY="101.0" prefHeight="226.0" prefWidth="694.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
+      <ListView focusTraversable="false" mouseTransparent="true" layoutX="13.0" layoutY="101.0" prefHeight="226.0" prefWidth="694.0" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: #F1F5F9; -fx-border-color: #000000;" />
       <Label layoutX="27.0" layoutY="167.0" text="CPF" textFill="#1e293b">
          <font>
             <Font size="18.0" />
@@ -34,6 +34,7 @@
             <Font size="18.0" />
          </font>
       </Label>
+      <TextField fx:id="campoNome" layoutX="83.0" layoutY="117.0" prefHeight="27.0" prefWidth="603.0" style="-fx-background-radius: 5; -fx-border-radius: 5; -fx-background-color: #D4F1E5; -fx-border-color: #000000;" />
       <TextField fx:id="campoCPF" layoutX="83.0" layoutY="167.0" prefHeight="27.0" prefWidth="216.0" style="-fx-background-radius: 5; -fx-border-radius: 5; -fx-background-color: #D4F1E5; -fx-border-color: #000000;" />
       <TextField fx:id="campoSexo" layoutX="91.0" layoutY="217.0" prefHeight="27.0" prefWidth="137.0" style="-fx-background-radius: 5; -fx-border-radius: 5; -fx-background-color: #D4F1E5; -fx-border-color: #000000;" />
       <Button onAction="#salvar" layoutX="414.0" layoutY="274.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="111.0" style="-fx-background-color: #319F79; -fx-border-color: #000000;" text="Salvar" textFill="#334155">
@@ -47,7 +48,6 @@
             <Font size="18.0" />
          </font>
       </Label>
-      <TextField fx:id="campoNome" layoutX="83.0" layoutY="117.0" prefHeight="27.0" prefWidth="603.0" style="-fx-background-radius: 5; -fx-border-radius: 5; -fx-background-color: #D4F1E5; -fx-border-color: #000000;" />
       <TextField fx:id="campoNascimento" promptText="dd/mm/aaaa" layoutX="501.0" layoutY="167.0" prefHeight="27.0" prefWidth="137.0" style="-fx-background-radius: 5; -fx-border-radius: 5; -fx-background-color: #D4F1E5; -fx-border-color: #000000;" />
       <Label layoutX="324.0" layoutY="167.0" text="Data de nascimento" textFill="#1e293b">
          <font>

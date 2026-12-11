@@ -65,6 +65,8 @@ public class Consulta
     public void cancelar() {
         if (!isAtiva())
             throw new IllegalStateException("A consulta já está cancelada");
+        if (temPosConsulta())
+            throw new IllegalStateException("Uma consulta já atendida não pode ser cancelada");
         this.status = CANCELADA;
     }
 

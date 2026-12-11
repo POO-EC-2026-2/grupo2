@@ -75,8 +75,13 @@ public class CadastroDialog
                 Usuario u = MEDICO.equals(tipo.getValue()) ? new Medico() : new Paciente();
                 u.setnome(nome.getText());
                 u.setCPF(cpf.getText());
-                if (!nascimento.getEditor().getText().isBlank())
-                    nascimento.setValue(nascimento.getConverter().fromString(nascimento.getEditor().getText()));
+                if (!nascimento.getEditor().getText().isBlank()) {
+                    try {
+                        nascimento.setValue(nascimento.getConverter().fromString(nascimento.getEditor().getText()));
+                    } catch (java.time.format.DateTimeParseException ex) {
+                        throw new IllegalArgumentException("Data de nascimento deve estar no formato dd/mm/aaaa");
+                    }
+                }
                 if (nascimento.getValue() == null)
                     throw new IllegalArgumentException("Data de nascimento é obrigatória");
                 u.setBirthday(Date.from(nascimento.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant()));

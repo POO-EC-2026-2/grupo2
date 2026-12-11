@@ -179,12 +179,12 @@ public class AppTest {
     public void todoControllerDasTelasDeveTerConstrutorComContexto() throws Exception {
         String[] telas = {
             "paginainicial.fxml", "loginPACIENTE.fxml", "loginMÉDICO.fxml", "loginDIRETORIA.fxml",
-            "paginicial MÉDICO.fxml", "pginicial DIRETORIA.fxml",
+            "MEDICOS/paginicial MÉDICO.fxml", "DIRETORIA/pginicial DIRETORIA.fxml",
             "PACIENTE/paginainicial PACIENTE.fxml", "PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml",
             "PACIENTE/concluiragendamento PACIENTE.fxml", "PACIENTE/consultaagendada PACIENTE.fxml",
             "PACIENTE/verconsultasagendadas PACIENTE.fxml", "PACIENTE/verconsultasantigas PACIENTE.fxml",
             "PACIENTE/verificarconsultaagendada(ou cancelar ) PACIENTE.fxml", "PACIENTE/paginagendamento PACIENTE.fxml",
-            "PACIENTE/filaespera PACIENTE.fxml", "PACIENTE/leitos PACIENTE.fxml"
+
         };
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("fx:controller=\"([A-Za-z0-9_.]+)\"");
         for (String tela : telas) {

@@ -19,7 +19,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
-public class ConcluirAgendamentoController extends DadosPacienteController
+public class ConcluirAgendamentoController extends ControladorBase
 {
     private static final int DIAS = 30;
     private static final DateTimeFormatter ENTRADA =
@@ -35,10 +35,10 @@ public class ConcluirAgendamentoController extends DadosPacienteController
         super(ctx);
     }
 
-    @Override
+
     @FXML
     public void initialize() {
-        super.initialize();
+
         Medico m = sessao().getMedicoSelecionado();
         if (m == null) return;
         labelUnidade.setText(Contexto.UNIDADE);
@@ -91,7 +91,7 @@ public class ConcluirAgendamentoController extends DadosPacienteController
             carregarHorarios();
     }
 
-    @Override
+
     @FXML
     protected void voltar() {
         navegador().trocarTela("PACIENTE/paginaagendamento(selecionar medico) PACIENTE.fxml");

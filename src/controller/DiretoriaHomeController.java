@@ -89,22 +89,41 @@ public class DiretoriaHomeController extends ControladorBase
         };
         medico.setOnAction(e -> carregar.run());
 
+
+
         Button agendar = new Button("Agendar (abre a pré-consulta)");
-        agendar.setDefaultButton(true);
-        agendar.setOnAction(e -> {
-            Paciente p = paciente.getValue();
-            Medico m = medico.getValue();
-            LocalDateTime dh = horarios.getSelectionModel().getSelectedItem();
-            if (p == null || m == null || dh == null) {
-                navegador().erro("Escolha o paciente, o médico e um horário.");
-                return;
-            }
-            boolean agendou = PreConsultaDialog.abrir(navegador(), "Pré-consulta de " + p.getnome() + " - " + Formato.dataHora(dh), null,
-                    f -> ctx.agendamento().agendarComPreConsulta(m.getId(), p.getId(), dh, f[0], f[1], f[2], f[3], f[4]));
-            if (agendou)
-                navegador().info("Consulta agendada:\n" + p.getnome() + " com " + m.getnome() + "\n" + Formato.dataHora(dh));
-            carregar.run();
-        });
+agendar.setDefaultButton(true);
+
+agendar.setOnAction(e -> {
+    Paciente p = paciente.getValue();
+    Medico m = medico.getValue();
+    LocalDateTime dh = horarios.getSelectionModel().getSelectedItem();
+
+    if (p == null || m == null || dh == null) {
+        navegador().erro("Escolha o paciente, o médico e um horário.");
+        return;
+    }
+
+    boolean agendou = PreConsultaDialog.abrir(
+        navegador(),
+        "Pré-consulta de " + p.getnome() + " - " + Formato.dataHora(dh),
+        null,
+        f -> ctx.agendamento().agendarComPreConsulta(
+            m.getId(), p.getId(), dh,
+            f[0], f[1], f[2], f[3], f[4]
+        )
+    );
+
+    if (agendou) {
+        navegador().info(
+            "Consulta agendada:\n"
+            + p.getnome() + " com " + m.getnome()
+            + "\n" + Formato.dataHora(dh)
+        );
+    }
+
+    carregar.run();
+});
 
         GridPane form = new GridPane();
         form.setHgap(8);
