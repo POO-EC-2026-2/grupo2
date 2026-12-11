@@ -17,7 +17,7 @@ Conforme o documento inicial do projeto, o cargo de Líder ficou com as seguinte
 | #29 | Planejamento, escopo e README | concluído |
 | #30 | Estrutura de pastas, pacotes e versionamento | concluído |
 | #36 | Integração das telas com o backend | concluído |
-| #37 | Revisão final, correções e limpeza dos testes | concluído |
+| #37 | Revisão final e correções | concluído |
 
 ### 1.2 Responsabilidades previstas
 

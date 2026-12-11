@@ -131,7 +131,7 @@ Desenvolver um sistema de agendamento de consultas para um hospital, com cadastr
 
 ### 3.2 Tarefas
 
-Cada tarefa tem uma issue no GitHub, com responsável, ligada ao milestone **Etapa 1** e às pull requests que a concluíram. O andamento fica no quadro kanban do repositório (aba *Projects*).
+Cada tarefa tem uma issue no GitHub, com responsável, ligada ao milestone **Etapas 1 e 2** e às pull requests que a concluíram. O andamento fica no quadro kanban [Prosaúde](https://github.com/users/carloseduardo-22/projects/1).
 
 | Tarefa | Issue | Responsável | Pull requests | Concluída em |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Cada tarefa tem uma issue no GitHub, com responsável, ligada ao milestone **Eta
 | Modelagem UML (casos de uso, classes e sequência) | #34 | Saymon Gabryel | #13 | 05/12/2026 |
 | Testes automatizados e relatório de defeitos | #35 | Kesley Gabriel | #6, #7, #17 | 06/12/2026 |
 | Integração das telas com o backend | #36 | Carlos Eduardo | #12, #21 | 07/12/2026 |
-| Revisão final, correções e limpeza dos testes | #37 | Carlos Eduardo | #27, #28 | 11/12/2026 |
+| Revisão final e correções | #37 | Carlos Eduardo | #27, #28 | 11/12/2026 |
 | Relatórios individuais | #38 | Todos | #11 | 05/12/2026 |
 
 Os relatórios individuais estão em [`docs/relatorios`](docs/relatorios).
