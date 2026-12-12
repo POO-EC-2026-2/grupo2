@@ -6,7 +6,7 @@
 **Integrante:** Bruna Baracho Sousa  
 **Função principal:** Desenvolvimento Front-end e integração das interfaces  
 **Repositório:** [Grupo 2 — ProSaúde no GitHub](https://github.com/POO-EC-2026-2/grupo2)  
-**Branch de desenvolvimento:** `frontend-3`
+**Branch de desenvolvimento:** `frontend-2` e `frontend-3`
 
 ---
 
