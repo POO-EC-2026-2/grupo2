@@ -115,12 +115,8 @@ Apesar dos avanços, algumas funcionalidades previstas inicialmente não foram c
 Entre os pontos que permaneceram como limitações ou possibilidades de continuidade estão:
 
 - Controle funcional de leitos e fila de espera;
-- Edição e exclusão dos cadastros de médicos pela diretoria;
-- Visualização geral de todos os agendamentos pela diretoria;
 - Edição dos dados cadastrais do médico;
 - Bloqueio de um dia específico na agenda do médico.
-
-As telas de leitos e fila de espera permaneceram fora do escopo funcional desta versão. Portanto, a existência de seus arquivos visuais não significa que essas funcionalidades estejam implementadas.
 
 Também é importante diferenciar a construção das interfaces da implementação das regras de negócio: minha responsabilidade principal foi o Front-end e a integração das telas com os recursos existentes, não a implementação integral do Back-end ou da persistência.
 
