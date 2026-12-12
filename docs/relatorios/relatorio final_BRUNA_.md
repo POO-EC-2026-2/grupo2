@@ -76,6 +76,14 @@ Também foi necessário analisar diferenças entre versões do projeto e resolve
 
 Essa etapa contribuiu para minha experiência com versionamento, branches, commits, pull requests e colaboração em um repositório compartilhado.
 
+**Alguns dos meus commits realizados durante o desenvolvimento:**
+
+- [2eb17a3](https://github.com/POO-EC-2026-2/grupo2/commit/2eb17a3)
+- [0b9199e](https://github.com/POO-EC-2026-2/grupo2/commit/0b9199e)
+- [8704b87](https://github.com/POO-EC-2026-2/grupo2/commit/8704b87)
+- [417fda2](https://github.com/POO-EC-2026-2/grupo2/commit/417fda2)
+- [53cb45f](https://github.com/POO-EC-2026-2/grupo2/commit/53cb45f)
+
 ## 4. Funcionamento geral do sistema ao final do desenvolvimento
 
 O sistema foi estruturado para atender a três perfis de usuário:
