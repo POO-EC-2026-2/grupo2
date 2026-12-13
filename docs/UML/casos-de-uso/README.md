@@ -1,6 +1,6 @@
 # Casos de Uso — Sistema Prosaude
 
-Esta seção reúne o diagrama de casos de uso e as descrições textuais das funcionalidades do sistema **Prosaude**, alinhadas ao código implementado em Java (`src/`), às telas JavaFX (`src/view/`) e ao planejamento da equipe.
+Esta seção reúne o diagrama de casos de uso e as descrições textuais das funcionalidades do sistema **Prosaude**, alinhadas ao código implementado em Java (`src/model/` e `src/controller/`), às telas JavaFX (`src/view/`) e ao planejamento da equipe.
 
 ---
 
@@ -8,9 +8,9 @@ Esta seção reúne o diagrama de casos de uso e as descrições textuais das fu
 
 | Ator | Descrição |
 | :--- | :--- |
-| **Paciente** | Usuário que consulta horários disponíveis, agenda, acompanha e cancela consultas, gerencia seus dados cadastrais e preenche informações prévias de atendimento (pré-consulta). |
-| **Medico** | Profissional responsável por cadastrar e gerenciar sua disponibilidade semanal, visualizar sua agenda e pacientes do dia, consultar a pré-consulta, registrar anotações/diagnóstico/prescrição (pós-consulta) e cancelar atendimentos quando necessário. |
-| **Diretoria** | Perfil administrativo responsável pelo cadastro geral de médicos e pacientes e pelo agendamento assistido de consultas para pacientes. |
+| **Paciente** | Usuário que consulta horários disponíveis, agenda, acompanha e cancela consultas, gerencia seus dados cadastrais, preenche informações prévias de atendimento (pré-consulta) e altera sua senha. |
+| **Medico** | Profissional responsável por cadastrar e gerenciar sua disponibilidade semanal, visualizar sua agenda e pacientes do dia, consultar a pré-consulta, registrar anotações/diagnóstico/prescrição (pós-consulta), cancelar atendimentos e alterar sua senha. |
+| **Diretoria** | Perfil administrativo responsável pelo cadastro geral de médicos e pacientes, pelo agendamento assistido de consultas para pacientes e pela alteração de sua própria senha. |
 
 ---
 
@@ -22,22 +22,23 @@ Código-fonte PlantUML: [casos-de-uso.puml](casos-de-uso.puml)
 
 ---
 
-## 3. Visão Geral dos Casos de Uso (`UC01`–`UC12`)
+## 3. Visão Geral dos Casos de Uso (`UC01`–`UC13`)
 
-| ID | Caso de Uso | Ator(es) | Situação no Projeto (`main` pós-PR #11) |
+| ID | Caso de Uso | Ator(es) | Situação no Projeto (`main` atual) |
 | :--- | :--- | :--- | :--- |
-| **UC01** | Autenticar no Sistema | Paciente, Medico, Diretoria | Implementado (`LoginController` + subclasses + `Usuario.verificarSenha` com SHA-256; autocadastro de Paciente via `LoginPacienteController.criarConta()`) |
-| **UC02** | Gerenciar Dados Cadastrais | Paciente | Implementado (`DadosPacienteController` nas telas de agendamento + `CadastroDialog` + `PacienteRepository`) |
+| **UC01** | Autenticar no Sistema | Paciente, Medico, Diretoria | Implementado (`controller.LoginController` + subclasses + `Usuario.verificarSenha` com SHA-256; autocadastro de Paciente via `LoginPacienteController.criarConta()`) |
+| **UC02** | Gerenciar Dados Cadastrais | Paciente | Implementado (`DadosPacienteController` nas telas de agendamento + `CadastroDialog` + `UsuarioRepository` com CPF único no `update`; campos `enfermidade`, `admissao` e `retorno` já existem na entidade `Paciente`, pendentes na UI) |
 | **UC03** | Consultar Horários Disponíveis | Paciente | Implementado (`AgendamentoService.listarHorariosDisponiveis` + `ConcluirAgendamentoController`) |
-| **UC04** | Agendar Consulta | Paciente, Diretoria | Implementado (`AgendamentoService.agendarComPreConsulta` + `PreConsultaDialog`) |
+| **UC04** | Agendar Consulta | Paciente, Diretoria | Implementado (`AgendamentoService.agendarComPreConsulta` em transação atômica via `TransactionManager.callInTransaction` + `PreConsultaDialog`) |
 | **UC05** | Preencher Pré-Atendimento | Paciente | Implementado (`Consulta.registrarPreConsulta` + `AgendamentoService.atualizarPreConsulta`) |
 | **UC06** | Visualizar Consultas | Paciente | Implementado (`ConsultasAgendadasController` / `ConsultasAntigasController`) |
-| **UC07** | Cancelar Consulta | Paciente, Medico | Implementado (`AgendamentoService.cancelar` + `VerificarConsultaController` / `MedicoHomeController`) |
+| **UC07** | Cancelar Consulta | Paciente, Medico | Implementado (`AgendamentoService.cancelar` + `ConsultaRepository.update` + `VerificarConsultaController` / `MedicoHomeController`) |
 | **UC08** | Gerenciar Disponibilidade | Medico | Implementado (`AgendamentoService` + `MedicoHomeController`) |
 | **UC09** | Consultar Agenda e Pacientes | Medico | Implementado (`AgendamentoService.consultasDoMedico` + `MedicoHomeController`) |
 | **UC10** | Registrar Anotações da Consulta | Medico | Implementado (`Consulta.registrarPosConsulta` + `AgendamentoService.registrarPosConsulta`) |
-| **UC11** | Cadastrar e Listar Médicos | Diretoria | Parcial: cadastro completo em `DiretoriaHomeController` (`CadastroDialog`); listagem via `App.medicos.loadAll()` usada nos fluxos de agendamento (sem tela isolada de listagem) |
-| **UC12** | Cadastrar e Listar Pacientes | Diretoria | Parcial: cadastro completo em `DiretoriaHomeController` (`CadastroDialog`); listagem via `App.pacientes.loadAll()` usada no agendamento assistido (sem tela isolada de listagem) |
+| **UC11** | Cadastrar e Listar Médicos | Diretoria | Parcial: cadastro completo em `DiretoriaHomeController` (`CadastroDialog`), bloqueando CRM+UF duplicados via `MedicoRepository.loadFromCrm`; listagem via `Contexto.medicos().loadAll()` usada nos fluxos de agendamento (sem tela isolada de listagem) |
+| **UC12** | Cadastrar e Listar Pacientes | Diretoria | Parcial: cadastro completo em `DiretoriaHomeController` (`CadastroDialog`) com CPF único em `UsuarioRepository` (também aplicado a `Diretor` com `cargo` e `idadeMinima() = 18`); listagem via `Contexto.pacientes().loadAll()` usada no agendamento assistido (sem tela isolada de listagem) |
+| **UC13** | Alterar Senha | Paciente, Medico, Diretoria | Implementado no domínio (`Usuario.alterarSenha` com verificação da senha atual e SHA-256); tela JavaFX pendente |
 
 ---
 
@@ -50,20 +51,20 @@ Código-fonte PlantUML: [casos-de-uso.puml](casos-de-uso.puml)
 | **Ator Principal** | Paciente, Medico, Diretoria |
 | **Descrição** | O usuário seleciona seu perfil de acesso e informa CPF e senha para entrar na área correspondente do sistema (Pacientes também podem criar conta própria na tela de login). |
 | **Pré-condições** | O usuário deve possuir cadastro prévio com senha definida (SHA-256), ou utilizar o autocadastro no perfil `Paciente`. |
-| **Pós-condições** | A sessão do usuário é iniciada (`App.*Logado`) e o sistema exibe a tela inicial do respectivo perfil. |
+| **Pós-condições** | A sessão do usuário é iniciada (`Sessao` via `Contexto.sessao()`) e o sistema exibe a tela inicial do respectivo perfil pelo `Navegador`. |
 | **Fluxo Principal** | 1. O usuário abre a tela inicial (`PaginaInicialController`) e seleciona o perfil (`Paciente`, `Médico` ou `Diretoria`).<br>2. Informa CPF e senha e aciona *Entrar* (`LoginController.entrar()`).<br>3. O sistema busca o usuário no repositório (`buscar(cpf)` → `loadByCPF`), valida o hash (`Usuario.verificarSenha`) e abre o painel do perfil (`abrirInicio(u)`). |
-| **Alternativas** | 2a. No login de Paciente, o usuário aciona *Criar conta* (`LoginController.criarConta()`), preenche `CadastroDialog` e entra automaticamente.<br>3a. CPF não encontrado ou senha incorreta: o sistema exibe erro e mantém o usuário na tela de login. |
+| **Alternativas** | 2a. No login de Paciente, o usuário aciona *Criar conta* (`LoginController.criarConta()`), preenche `CadastroDialog` e entra automaticamente.<br>3a. CPF não encontrado ou senha incorreta: o sistema exibe erro via `Navegador.erro(...)` e mantém o usuário na tela de login. |
 
 ### UC02 — Gerenciar Dados Cadastrais
 | Campo | Descrição |
 | :--- | :--- |
 | **Nome** | UC02 - Gerenciar Dados Cadastrais |
 | **Ator Principal** | Paciente |
-| **Descrição** | Permite ao paciente visualizar seus dados básicos (nome, CPF, sexo, data de nascimento e idade) e atualizar nome, sexo e data de nascimento nas telas de agendamento (endereço é informado no cadastro inicial via `CadastroDialog`). |
+| **Descrição** | Permite ao paciente visualizar seus dados básicos (nome, CPF, sexo, data de nascimento e idade) e atualizar nome, sexo e data de nascimento nas telas de agendamento (endereço é informado no cadastro inicial via `CadastroDialog`; os atributos clínicos `enfermidade`, `admissao` e `retorno` já existem na entidade `Paciente`, ainda sem exposição na tela FXML). |
 | **Pré-condições** | O paciente deve estar autenticado no sistema. |
-| **Pós-condições** | Os dados validados e atualizados são persistidos no banco via `App.pacientes.update(...)`. |
-| **Fluxo Principal** | 1. O sistema carrega os dados de `App.pacienteLogado` no quadro de `DadosPacienteController`.<br>2. O paciente seleciona *Alterar*, edita Nome, Sexo ou Data de nascimento (`dd/mm/aaaa`) e clica em *Salvar*.<br>3. Os setters de `Usuario` validam os valores antes de atualizar `pacienteLogado` e persistir no SQLite. |
-| **Alternativas** | 3a. Dados inválidos (ex.: nome com números ou data inválida): lança `IllegalArgumentException` e mantém o objeto da sessão intacto. |
+| **Pós-condições** | Os dados validados e atualizados são persistidos no banco via `Contexto.pacientes().update(...)`, garantindo unicidade de CPF em `UsuarioRepository`. |
+| **Fluxo Principal** | 1. O sistema carrega os dados de `Sessao.getPacienteLogado()` no quadro de `DadosPacienteController`.<br>2. O paciente seleciona *Alterar*, edita Nome, Sexo (`Masculino`, `Feminino` ou `Outro`) ou Data de nascimento (`dd/mm/aaaa`) e clica em *Salvar*.<br>3. Os setters de `Usuario` validam os valores antes de atualizar o objeto da sessão e persistir no SQLite (`UsuarioRepository.update` verifica CPF único e existência do registro). |
+| **Alternativas** | 3a. Dados inválidos (ex.: nome com números, sexo fora de `Masculino`/`Feminino`/`Outro` ou data inválida): lança `IllegalArgumentException` e mantém o objeto da sessão intacto. |
 
 ### UC03 — Consultar Horários Disponíveis
 | Campo | Descrição |
@@ -81,11 +82,11 @@ Código-fonte PlantUML: [casos-de-uso.puml](casos-de-uso.puml)
 | :--- | :--- |
 | **Nome** | UC04 - Agendar Consulta |
 | **Ator Principal** | Paciente (e Diretoria) |
-| **Descrição** | Escolhe médico, data e horário livre, preenche o pré-formulário obrigatório e confirma o agendamento da consulta. |
-| **Pré-condições** | O horário selecionado deve pertencer a um slot válido, futuro e livre da agenda do médico. |
-| **Pós-condições** | A consulta é criada no banco SQLite com status `AGENDADA` e pré-consulta preenchida. |
-| **Fluxo Principal** | 1. O paciente escolhe o horário livre (`ConcluirAgendamentoController`).<br>2. Preenche os dados obrigatórios do pré-formulário (`PreConsultaDialog`).<br>3. O sistema valida e grava via `AgendamentoService.agendarComPreConsulta(...)` e exibe confirmação. |
-| **Alternativas** | 3a. Horário no passado ou fora da grade: lança `IllegalArgumentException`.<br>3b. Horário já ocupado: lança `IllegalStateException`. |
+| **Descrição** | Escolhe médico, data e horário livre, preenche o pré-formulário obrigatório e confirma o agendamento da consulta dentro de transação atômica. |
+| **Pré-condições** | O horário selecionado deve pertencer a um slot válido, futuro e livre na agenda do médico e sem conflito na agenda do paciente. |
+| **Pós-condições** | A consulta é criada no banco SQLite com status `AGENDADA` e pré-consulta preenchida em uma única transação (`TransactionManager.callInTransaction`). |
+| **Fluxo Principal** | 1. O paciente escolhe o horário livre (`ConcluirAgendamentoController`).<br>2. Preenche os dados obrigatórios do pré-formulário (`PreConsultaDialog`).<br>3. O sistema executa `AgendamentoService.agendarComPreConsulta(...)` em transação: cria a consulta (`agendar`, checando conflitos do paciente e do médico), registra o pré-formulário e atualiza o registro no banco. |
+| **Alternativas** | 3a. Horário no passado, fora da grade ou pré-consulta inválida: lança `IllegalArgumentException` e a transação desfaz a gravação.<br>3b. Horário já ocupado (médico ou paciente): lança `IllegalStateException`. |
 
 ### UC05 — Preencher Pré-Atendimento
 | Campo | Descrição |
@@ -115,10 +116,10 @@ Código-fonte PlantUML: [casos-de-uso.puml](casos-de-uso.puml)
 | **Nome** | UC07 - Cancelar Consulta |
 | **Ator Principal** | Paciente, Medico |
 | **Descrição** | Cancela uma consulta previamente agendada, liberando o horário novamente na agenda do médico. |
-| **Pré-condições** | A consulta deve existir e estar com status `AGENDADA` (`isAtiva() == true`). |
+| **Pré-condições** | A consulta deve existir no banco e estar com status `AGENDADA` (`isAtiva() == true`). |
 | **Pós-condições** | O status da consulta muda para `CANCELADA` no banco e o horário volta a ficar livre. |
-| **Fluxo Principal** | 1. O usuário seleciona uma consulta agendada.<br>2. Aciona o cancelamento (`VerificarConsultaController` ou `MedicoHomeController`).<br>3. O sistema executa `AgendamentoService.cancelar(consulta)` -> `consulta.cancelar()` -> `ConsultaRepository.update(consulta)`. |
-| **Alternativas** | 3a. Consulta nula ou já cancelada: lança exceção (`IllegalArgumentException` / `IllegalStateException`). |
+| **Fluxo Principal** | 1. O usuário seleciona uma consulta agendada.<br>2. Aciona o cancelamento (`VerificarConsultaController` ou `MedicoHomeController`).<br>3. O sistema executa `AgendamentoService.cancelar(consulta)` -> `consulta.cancelar()` -> `ConsultaRepository.update(consulta)` (validando que o registro existe). |
+| **Alternativas** | 3a. Consulta nula, inexistente no banco ou já cancelada: lança exceção (`IllegalArgumentException` / `IllegalStateException`). |
 
 ### UC08 — Gerenciar Disponibilidade
 | Campo | Descrição |
@@ -158,19 +159,30 @@ Código-fonte PlantUML: [casos-de-uso.puml](casos-de-uso.puml)
 | :--- | :--- |
 | **Nome** | UC11 - Cadastrar e Listar Médicos |
 | **Ator Principal** | Diretoria |
-| **Descrição** | A diretoria cadastra novos médicos (com idade >= 18 anos, CRM, UF e especialidade); a listagem via `MedicoRepository.loadAll()` alimenta a seleção de médicos no agendamento assistido (`DiretoriaHomeController`) e na tela do paciente (`SelecionarMedicoController`). |
+| **Descrição** | A diretoria cadastra novos médicos (com idade >= 18 anos, CPF único, CRM+UF únicos e especialidade); a listagem via `MedicoRepository.loadAll()` alimenta a seleção de médicos no agendamento assistido (`DiretoriaHomeController`) e na tela do paciente (`SelecionarMedicoController`). |
 | **Pré-condições** | O usuário deve estar autenticado com perfil `Diretoria`. |
-| **Pós-condições** | O novo médico é salvo na tabela `Medico` via `MedicoRepository.create(...)`. |
-| **Fluxo Principal** | 1. A diretoria aciona *Cadastro geral* em `DiretoriaHomeController` (`CadastroDialog`).<br>2. Seleciona perfil Médico, preenche nome, CPF, nascimento, sexo, endereço, CRM, UF, especialidade e senha.<br>3. O sistema valida os campos (`Medico` + `Usuario`) e salva no SQLite. |
-| **Alternativas** | 3a. CPF duplicado, idade < 18 anos, CRM/UF ou especialidade inválidos: lança `IllegalArgumentException`. |
+| **Pós-condições** | O novo médico é salvo na tabela `Medico` via `MedicoRepository.create(...)` (que impede CRM+UF repetidos tanto na criação quanto na edição). |
+| **Fluxo Principal** | 1. A diretoria aciona *Cadastro geral* em `DiretoriaHomeController` (`CadastroDialog`).<br>2. Seleciona perfil Médico, preenche nome, CPF, nascimento, sexo, endereço, CRM, UF, especialidade e senha.<br>3. O sistema valida os campos (`Medico` + `Usuario`), verifica unicidade de CPF (`loadByCPF`) e CRM+UF (`MedicoRepository.loadFromCrm`) e salva no SQLite. |
+| **Alternativas** | 3a. CPF duplicado, CRM+UF já cadastrados, idade < 18 anos, CRM/UF ou especialidade inválidos: lança `IllegalArgumentException`. |
 
 ### UC12 — Cadastrar e Listar Pacientes
 | Campo | Descrição |
 | :--- | :--- |
 | **Nome** | UC12 - Cadastrar e Listar Pacientes |
 | **Ator Principal** | Diretoria |
-| **Descrição** | A diretoria cadastra pacientes pelo cadastro geral (ou durante o agendamento assistido) e consulta os pacientes cadastrados via `PacienteRepository.loadAll()` no seletor de agendamento assistido. |
+| **Descrição** | A diretoria cadastra pacientes pelo cadastro geral (ou durante o agendamento assistido) e consulta os pacientes cadastrados via `PacienteRepository.loadAll()` no seletor de agendamento assistido. Na camada de domínio, o perfil `Diretor` também passou a contar com atributo `cargo` e `idadeMinima() = 18`. |
 | **Pré-condições** | O usuário deve estar autenticado com perfil `Diretoria`. |
-| **Pós-condições** | O paciente é salvo via `PacienteRepository.create(...)` ou listado com `loadAll()`. |
+| **Pós-condições** | O paciente é salvo via `PacienteRepository.create(...)` (garantindo CPF único no `create` e no `update`) ou listado com `loadAll()`. |
 | **Fluxo Principal** | 1. A diretoria abre `CadastroDialog` a partir de `DiretoriaHomeController` (em *Cadastro geral* ou *Cadastrar paciente* dentro de *Agendar consulta*).<br>2. Preenche nome, CPF, nascimento, sexo, endereço e senha.<br>3. O sistema valida os dados e persiste o paciente no SQLite. |
 | **Alternativas** | 3a. CPF duplicado ou inválido: o sistema impede o cadastro e informa o erro. |
+
+### UC13 — Alterar Senha
+| Campo | Descrição |
+| :--- | :--- |
+| **Nome** | UC13 - Alterar Senha |
+| **Ator Principal** | Paciente, Medico, Diretoria |
+| **Descrição** | Permite ao usuário autenticado trocar sua senha informando a senha atual e uma nova senha diferente, gravando o novo hash SHA-256 (`model.entidades.Usuario.alterarSenha`). |
+| **Pré-condições** | O usuário deve estar cadastrado com senha atual definida. |
+| **Pós-condições** | O campo `senha` recebe o novo hash SHA-256 (`gerarHash`) e pode ser persistido no banco via `UsuarioRepository.update(...)`. |
+| **Fluxo Principal** | 1. O usuário informa a senha atual e a nova senha desejada.<br>2. O método `Usuario.alterarSenha(senhaAtual, novaSenha)` valida a senha atual (`verificarSenha(senhaAtual)`), verifica se a nova senha é diferente da atual (`!verificarSenha(novaSenha)`) e aplica `setSenha(novaSenha)` (mínimo de 4 caracteres + hash SHA-256).<br>3. *(Pendente na UI)* Integração com tela JavaFX e persistência via `UsuarioRepository.update(...)`. |
+| **Alternativas** | 2a. Senha atual incorreta: lança `IllegalArgumentException("Senha atual incorreta.")`.<br>2b. Nova senha igual à atual: lança `IllegalArgumentException("A nova senha deve ser diferente da atual.")`.<br>2c. Nova senha vazia ou com menos de 4 caracteres: lança `IllegalArgumentException`. |

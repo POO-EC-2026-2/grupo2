@@ -7,25 +7,31 @@ participant PreConsultaDialog
 participant VerificarConsultaController
 participant MedicoHomeController
 participant AgendamentoService
+participant TransactionManager
 participant Consulta
 participant ConsultaRepository
 participant Database
 
-group UC05 - Pre-Consulta ao Agendar
+group UC05 - Pre-Consulta ao Agendar (Transacao Atomica)
   Paciente -> PreConsultaDialog : preencher sintomas, inicio, medicamentos, alergias e observacoes
   PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(medicoId, pacienteId, dataHora, ...)
-  AgendamentoService -> Consulta : pre-valida registrarPreConsulta(...)
-  AgendamentoService -> AgendamentoService : agendar(medicoId, pacienteId, dataHora)
+  AgendamentoService -> TransactionManager : callInTransaction(database.getConnection())
+  TransactionManager -> AgendamentoService : agendar(medicoId, pacienteId, dataHora)
   AgendamentoService -> Consulta : registrarPreConsulta(sintomas, inicio, meds, alergias, obs)
   AgendamentoService -> ConsultaRepository : update(consulta)
-  ConsultaRepository -> Database : UPDATE Consulta (dados pre-consulta)
-  Database --> ConsultaRepository : ok
-  AgendamentoService --> Paciente : consulta salva com pre-formulario
+  ConsultaRepository -> Database : INSERT + UPDATE Consulta
+  alt Sucesso na transacao
+    Database --> TransactionManager : commit
+    AgendamentoService --> Paciente : consulta salva com pre-formulario
+  else Erro de validacao ou persistencia
+    TransactionManager -> Database : rollback automatico
+    AgendamentoService --> Paciente : relanca RuntimeException
+  end
 end
 
 group UC05 - Editar Pre-Consulta Existente
   Paciente -> VerificarConsultaController : editarPreConsulta()
-  VerificarConsultaController -> PreConsultaDialog : abrir(titulo, consultaExistente, acao)
+  VerificarConsultaController -> PreConsultaDialog : abrir(navegador, titulo, consultaExistente, acao)
   PreConsultaDialog -> AgendamentoService : atualizarPreConsulta(consulta, ...)
   AgendamentoService -> Consulta : registrarPreConsulta(...)
   AgendamentoService -> ConsultaRepository : update(consulta)

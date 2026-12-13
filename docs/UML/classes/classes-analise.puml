@@ -13,6 +13,9 @@ abstract class Usuario {
 }
 
 class Paciente {
+  - enfermidade
+  - admissao
+  - retorno
 }
 
 class Medico {
@@ -22,6 +25,7 @@ class Medico {
 }
 
 class Diretor {
+  - cargo
 }
 
 class DisponibilidadeMedico {

@@ -1,5 +1,5 @@
 @startuml
-title Sequencia - Cadastro Geral e Agendamento pela Diretoria (Implementado em Java)
+title Sequencia - Cadastro Geral e Agendamento pela Diretoria
 
 actor Diretor
 participant DiretoriaHomeController
@@ -11,10 +11,13 @@ participant Database
 
 alt UC11 / UC12 - Cadastro Geral (Medico ou Paciente)
   Diretor -> DiretoriaHomeController : cadastroGeral()
-  DiretoriaHomeController -> CadastroDialog : abrir(null)
+  DiretoriaHomeController -> CadastroDialog : abrir(ctx, null)
   Diretor -> CadastroDialog : preencher dados e salvar
   CadastroDialog -> Repo : create(usuario)
-  Repo -> Repo : verificar duplicidade via loadByCPF(cpf)
+  opt Cadastro de Medico
+    Repo -> Repo : verificar unicidade CRM+UF via loadFromCrm(crm, ufcrm)
+  end
+  Repo -> Repo : verificar duplicidade de CPF via loadByCPF(cpf)
   Repo -> Database : INSERT Medico / Paciente
   Database --> Repo : ok
   Repo --> DiretoriaHomeController : Optional<Usuario>
@@ -22,13 +25,13 @@ alt UC11 / UC12 - Cadastro Geral (Medico ou Paciente)
 else UC04 (via Diretoria) - Agendar Consulta para Paciente
   Diretor -> DiretoriaHomeController : agendarConsulta()
   opt Novo paciente na hora ("Cadastrar paciente")
-    DiretoriaHomeController -> CadastroDialog : abrir(PACIENTE)
+    DiretoriaHomeController -> CadastroDialog : abrir(ctx, PACIENTE)
     CadastroDialog -> Repo : create(paciente)
   end
   DiretoriaHomeController -> AgendamentoService : listarHorariosDisponiveis(medicoId, de, ate)
   AgendamentoService --> DiretoriaHomeController : horarios livres
-  DiretoriaHomeController -> PreConsultaDialog : abrir(titulo, null, acao)
-  PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(...)
+  DiretoriaHomeController -> PreConsultaDialog : abrir(navegador, titulo, null, acao)
+  PreConsultaDialog -> AgendamentoService : agendarComPreConsulta(...) [em transacao]
   AgendamentoService -> Database : INSERT / UPDATE Consulta
   Database --> AgendamentoService : ok
   AgendamentoService --> DiretoriaHomeController : Consulta
